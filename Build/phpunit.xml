@@ -6,6 +6,12 @@
     there. For the unit suite it holds the spl_object_hash() deprecation PHP 8.6
     raises in smalot/pdfparser (PDFObject.php). Delete that entry once
     pdfparser stops calling spl_object_hash().
+
+    Infection runs PHPUnit with a copy of this file in its tmpDir, where
+    ../phpunit-baseline.xml names no file, and it does not rewrite that
+    attribute. infection.json.dist therefore passes the baseline again with
+    the PHPUnit option use-baseline, which PHPUnit resolves from the project
+    root and prefers over this attribute (#248).
 -->
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/11.5/phpunit.xsd"

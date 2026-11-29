@@ -147,8 +147,11 @@ jobs:
   # workflow, as in nr-llm. The fuzz job of that workflow skips itself: this
   # extension has no fuzz testsuite. Runs on pull requests and on the weekly
   # schedule; the reusable step is continue-on-error, so a score below the
-  # thresholds reports and does not block. The thresholds are the measured
-  # Covered Code MSI (65.8 %, 3000 mutants), not a target.
+  # thresholds reports and does not block. The thresholds are a floor under
+  # the measured score, not a target: MSI 73.63 % over 4369 mutants on
+  # 5455535 (Infection 0.35.12, PHP 8.5), the first run that reached the
+  # mutants since the PHPUnit baseline was added (#248). The earlier figure
+  # of 65.8 % over 3000 mutants predates the baseline.
   mutation:
     uses: netresearch/typo3-ci-workflows/.github/workflows/fuzz.yml@main
     permissions:

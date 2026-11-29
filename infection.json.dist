@@ -27,7 +27,7 @@
         "@function_signature": false
     },
     "testFramework": "phpunit",
-    "testFrameworkOptions": "--testsuite=unit",
+    "testFrameworkOptions": "--testsuite=unit --use-baseline=phpunit-baseline.xml",
     "minMsi": 65,
     "minCoveredMsi": 65
 }
