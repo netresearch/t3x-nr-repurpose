@@ -288,8 +288,25 @@ final readonly class GenerationOrchestrator implements GenerationOrchestratorInt
         );
 
         // 5) Generation — per-artifact isolation; a single failure does not abort siblings.
+        // An earlier run of this job that ended before its final status (a worker that died, a
+        // claim that expired) may have finished formats. Those artifacts may be approved,
+        // scheduled or published by now, and a new run would delete them with that state (#249):
+        // the job keeps them and ends here. Only the rows of formats that run never finished go.
+        // The source review above ran again on purpose: a rejected brief blocks the approval of
+        // what is kept (Configuration/SourceReview.rst).
+        if ($this->jobs->hasDoneArtifact($jobUid)) {
+            $this->logger->warning('Job has finished artifacts of an earlier run; not generating it again', ['job' => $jobUid]);
+            $this->jobs->deletePendingArtifacts($jobUid);
+            // The heading names where the earlier run stopped: in generation, as only it finishes formats.
+            $this->jobs->markStatus($jobUid, JobStatus::Generating, 'generating', 30);
+            $this->jobs->markFailed($jobUid, 'Stopped after some formats were finished', FailureReason::FinishedFormatsKept);
+
+            return RunOutcome::Failed;
+        }
+
         // Clear any artifacts from a prior (interrupted or re-queued) run so reprocessing yields
-        // a clean set instead of duplicating rows. Terminal jobs never reach here (guarded above).
+        // a clean set instead of duplicating rows: pending and failed ones only, as a job with a
+        // done artifact ended above. Terminal jobs never reach here (guarded above).
         $this->jobs->deleteArtifactsForJob($jobUid);
         $this->jobs->markStatus(
             $jobUid,

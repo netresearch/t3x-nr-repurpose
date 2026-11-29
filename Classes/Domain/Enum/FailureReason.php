@@ -35,6 +35,7 @@ enum FailureReason: string
     case AllFormatsFailed    = 'all_formats_failed';
     case Internal            = 'internal';
     case WorkerStalled       = 'worker_stalled';
+    case FinishedFormatsKept = 'finished_formats_kept';
     case Unknown             = 'unknown';
 
     /**
@@ -66,8 +67,8 @@ enum FailureReason: string
     public function isRetryable(): bool
     {
         return match ($this) {
-            self::SourceEmpty, self::SourceTooLong, self::Guardrail, self::SomeFormatsFailed => false,
-            default                                                                          => true,
+            self::SourceEmpty, self::SourceTooLong, self::Guardrail, self::SomeFormatsFailed, self::FinishedFormatsKept => false,
+            default                                                                                                     => true,
         };
     }
 

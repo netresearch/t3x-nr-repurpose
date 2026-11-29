@@ -343,6 +343,11 @@
       <trans-unit id="failure.worker_stalled.result"><source>Nothing was lost. The job normally continues by itself once the service runs again.</source></trans-unit>
       <trans-unit id="failure.worker_stalled.action"><source>If the job still does not move after the service was checked, the next step is shown below.</source></trans-unit>
       <trans-unit id="failure.worker_stalled.admin"><source>Ask your administrator to check the Messenger worker of this installation.</source></trans-unit>
+      <trans-unit id="failure.finished_formats_kept.short"><source>Stopped after some formats were finished</source></trans-unit>
+      <trans-unit id="failure.finished_formats_kept.what"><source>An earlier run of this job ended before it had made every format, and the job was picked up again. Some formats were already finished, so the job was not made again.</source></trans-unit>
+      <trans-unit id="failure.finished_formats_kept.result"><source>The finished formats are kept with their approval and publication. The formats that were not finished were not made.</source></trans-unit>
+      <trans-unit id="failure.finished_formats_kept.action"><source>To make the missing formats, create a new job with only those formats. Starting this job again would remove the finished ones.</source></trans-unit>
+      <trans-unit id="failure.finished_formats_kept.admin"><source>If this happens often, ask your administrator to check the Messenger worker of this installation.</source></trans-unit>
       <trans-unit id="failure.unknown.short"><source>Failed, the reason was not saved</source></trans-unit>
       <trans-unit id="failure.unknown.what"><source>This failed with an older version of the extension, which did not save the reason for this page.</source></trans-unit>
       <trans-unit id="failure.unknown.result"><source>Nothing was published.</source></trans-unit>

@@ -87,8 +87,10 @@ the content in that case.
 
 If an interrupted job resumes and its brief review fails, previously completed
 or approved artifacts are retained, just as after ingestion or analysis failures.
-Those retained completed artifacts also prevent requeueing; recovery requires a
-new job. There is no automatic repair loop and no UI override of a failed machine
+If its brief review passes, the job still generates nothing: it keeps the
+completed artifacts and fails with the reason ``finished_formats_kept``, because
+a new run would delete them. Those retained completed artifacts also prevent
+requeueing; recovery requires a new job. There is no automatic repair loop and no UI override of a failed machine
 check.
 Existing artifacts without an assessment remain visibly **not checked**; enabling
 enforce blocks their approval/publication until regenerated. Apply the normal
