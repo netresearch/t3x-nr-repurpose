@@ -1077,7 +1077,10 @@ final class StoryGeneratorTest extends TestCase
         $renderer = $this->renderer();
         $jobs     = $this->jobs();
         $storage  = new class extends JobFileStorage {
-            public function __construct() {}
+            public function __construct()
+            {
+                // Skips the parent constructor: this test double needs none of its dependencies.
+            }
 
             public function store(string $content, string $fileName, ?AiProvenance $provenance = null, ?string $alternative = null): File
             {
@@ -1179,7 +1182,10 @@ final class StoryGeneratorTest extends TestCase
             /** @var list<string> variants another run takes over at the final write (#238) */
             public array $lostAtFinalWrite = [];
 
-            public function __construct() {}
+            public function __construct()
+            {
+                // Skips the parent constructor: this test double needs none of its dependencies.
+            }
 
             public function insertArtifact(int $jobUid, ArtifactType $type, string $variant, int $fileUid, ArtifactStatus $status, ?string $error = null): int
             {

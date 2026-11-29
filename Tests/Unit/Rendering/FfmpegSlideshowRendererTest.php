@@ -121,6 +121,7 @@ final class FfmpegSlideshowRendererTest extends TestCase
             (new FfmpegSlideshowRenderer($this->runner(1, true), new NullLogger(), 'ffmpeg', sys_get_temp_dir()))->render(['/tmp/a.png'], 1080, 1920, 4.0, []);
             self::fail('Expected a rendering error');
         } catch (RenderingException) {
+            // Expected: the assertions below check what the failed run left behind.
         }
 
         $out = $this->commands[0][count($this->commands[0]) - 1];

@@ -23,6 +23,9 @@ use TYPO3\CMS\Core\Resource\StorageRepository;
 #[CoversClass(SourceAccess::class)]
 final class SourceAccessTest extends AbstractFunctionalTestCase
 {
+    /** A file inside the editor's file mount. */
+    private const string MOUNTED_FILE = 'allowed/report.pdf';
+
     private const int ADMIN = 1;
 
     private const int EDITOR = 2;
@@ -76,10 +79,10 @@ final class SourceAccessTest extends AbstractFunctionalTestCase
     public static function files(): array
     {
         return [
-            'editor, in the mount'                => [self::EDITOR, 'allowed/report.pdf', true],
+            'editor, in the mount'                => [self::EDITOR, self::MOUNTED_FILE, true],
             'editor, in a folder of the mount'    => [self::EDITOR, 'allowed/sub/report.pdf', true],
             'editor, outside the mount'           => [self::EDITOR, 'other/report.pdf', false],
-            'mounted without the read permission' => [self::NO_READ_PERMISSION, 'allowed/report.pdf', false],
+            'mounted without the read permission' => [self::NO_READ_PERMISSION, self::MOUNTED_FILE, false],
             'administrator, outside any mount'    => [self::ADMIN, 'other/report.pdf', true],
         ];
     }
@@ -100,7 +103,7 @@ final class SourceAccessTest extends AbstractFunctionalTestCase
     #[Test]
     public function mayReadFileLeavesTheSharedStorageAsItWas(): void
     {
-        $file    = $this->file('allowed/report.pdf');
+        $file    = $this->file(self::MOUNTED_FILE);
         $storage = $file->getStorage();
         $mounts  = $storage->getFileMounts();
         $flag    = $storage->getEvaluatePermissions();

@@ -35,6 +35,12 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 #[CoversClass(PublishDueCommand::class)]
 final class ReviewAndPublishingTest extends AbstractFunctionalTestCase
 {
+    /** Source URL of the reviewed job. */
+    private const string SOURCE_URL = 'https://example.com/report';
+
+    /** Frontend URL of the source page a page job points to. */
+    private const string PAGE_URL = 'https://www.example.org/about';
+
     private const int NOW = 1_790_000_000;
 
     private const string TABLE = 'tx_nrrepurpose_domain_model_artifact';
@@ -45,7 +51,7 @@ final class ReviewAndPublishingTest extends AbstractFunctionalTestCase
     {
         parent::setUp();
         $connection = GeneralUtility::makeInstance(ConnectionPool::class)->getConnectionForTable('tx_nrrepurpose_domain_model_job');
-        $connection->insert('tx_nrrepurpose_domain_model_job', ['pid' => 0, 'source_type' => 'url', 'source_value' => 'https://example.com/report', 'status' => 'done']);
+        $connection->insert('tx_nrrepurpose_domain_model_job', ['pid' => 0, 'source_type' => 'url', 'source_value' => self::SOURCE_URL, 'status' => 'done']);
 
         $this->job = (int) $connection->lastInsertId();
     }
@@ -109,7 +115,7 @@ final class ReviewAndPublishingTest extends AbstractFunctionalTestCase
 
         self::assertSame([$earlier, $later], array_column($plan, 'uid'));
         self::assertSame('HTTP 500', $plan[0]['publish_error']);
-        self::assertSame('https://example.com/report', $plan[0]['source_value']);
+        self::assertSame(self::SOURCE_URL, $plan[0]['source_value']);
     }
 
     public function testDuePostsGoOutOnceAndRefusedOnesAreMarkedFailed(): void
@@ -132,7 +138,7 @@ final class ReviewAndPublishingTest extends AbstractFunctionalTestCase
         self::assertSame([2, 1, 1], [$report->due, $report->published, $report->failed]);
         self::assertSame([$due, $refused], array_map(static fn (SocialPost $post): int => $post->artifactUid, $channel->sent));
         self::assertSame('Post text linkedin', $channel->sent[0]->text);
-        self::assertSame('https://example.com/report', $channel->sent[0]->sourceUrl);
+        self::assertSame(self::SOURCE_URL, $channel->sent[0]->sourceUrl);
         self::assertTrue($channel->sent[0]->aiLabel['aiGenerated']);
         self::assertSame(['published', self::NOW], $this->fields($due, 'publish_status', 'published_at'));
         self::assertSame(['failed', 'channel refused x'], $this->fields($refused, 'publish_status', 'publish_error'));
@@ -183,11 +189,11 @@ final class ReviewAndPublishingTest extends AbstractFunctionalTestCase
     public function testAPageJobPublishesThePublicUrlOfItsPage(): void
     {
         GeneralUtility::makeInstance(ConnectionPool::class)->getConnectionForTable('tx_nrrepurpose_domain_model_job')
-            ->update('tx_nrrepurpose_domain_model_job', ['source_type' => 'page', 'source_value' => '12', 'source_url' => 'https://www.example.org/about'], ['uid' => $this->job]);
+            ->update('tx_nrrepurpose_domain_model_job', ['source_type' => 'page', 'source_value' => '12', 'source_url' => self::PAGE_URL], ['uid' => $this->job]);
         $this->artifact('social_post', review: 'approved', publishAt: self::NOW, publishStatus: 'scheduled');
         $channel = $this->channel();
 
-        self::assertSame('https://www.example.org/about', $this->service()->planned()[0]['source_value']);
+        self::assertSame(self::PAGE_URL, $this->service()->planned()[0]['source_value']);
 
         (new DuePostPublisher(
             GeneralUtility::makeInstance(ConnectionPool::class),
@@ -198,7 +204,7 @@ final class ReviewAndPublishingTest extends AbstractFunctionalTestCase
             ),
         ))->publishDue(self::NOW);
 
-        self::assertSame('https://www.example.org/about', $channel->sent[0]->sourceUrl);
+        self::assertSame(self::PAGE_URL, $channel->sent[0]->sourceUrl);
     }
 
     public function testAPostAnotherRunHasClaimedIsNotSentAgain(): void

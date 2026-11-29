@@ -119,7 +119,10 @@ final class SchaubildGeneratorTest extends TestCase
     {
         // Bypass the parent constructor: stripCodeFences is a pure static helper.
         $subject = new class extends SchaubildGenerator {
-            public function __construct() {}
+            public function __construct()
+            {
+                // Skips the parent constructor: this test double needs none of its dependencies.
+            }
 
             public function expose(string $html): string
             {
@@ -632,7 +635,10 @@ final class SchaubildGeneratorTest extends TestCase
         $renderer = $this->renderer();
         $jobs     = $this->jobs();
         $storage  = new class extends JobFileStorage {
-            public function __construct() {}
+            public function __construct()
+            {
+                // Skips the parent constructor: this test double needs none of its dependencies.
+            }
 
             public function store(string $content, string $fileName, ?AiProvenance $provenance = null, ?string $alternative = null): File
             {
@@ -757,7 +763,10 @@ final class SchaubildGeneratorTest extends TestCase
             /** @var array<string, int> */
             private array $variantUid = [];
 
-            public function __construct() {}
+            public function __construct()
+            {
+                // Skips the parent constructor: this test double needs none of its dependencies.
+            }
 
             public function insertArtifact(int $jobUid, ArtifactType $type, string $variant, int $fileUid, ArtifactStatus $status, ?string $error = null): int
             {

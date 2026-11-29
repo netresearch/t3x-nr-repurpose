@@ -38,6 +38,12 @@ use TYPO3\CMS\Extbase\Persistence\PersistenceManagerInterface;
 
 final class StartRepurposeJobToolTest extends AbstractFunctionalTestCase
 {
+    /** Source URL of the job the tool starts. */
+    private const string ARTICLE_URL = 'https://example.com/article';
+
+    /** A source URL the tool accepts, so only the other arguments decide. */
+    private const string VALID_SOURCE_URL = 'https://example.com/';
+
     /** German label of the main module "content"; the test instance has no language pack. */
     protected array $configurationToUseInTestInstance = [
         'LANG' => [
@@ -105,7 +111,7 @@ final class StartRepurposeJobToolTest extends AbstractFunctionalTestCase
     public function testAnEditorWithModuleAccessStartsAJobOwnedByThemselves(): void
     {
         $result = $this->tool()->execute(
-            ['source_url' => 'https://example.com/article', 'artifacts' => ['faq', 'exec_summary']],
+            ['source_url' => self::ARTICLE_URL, 'artifacts' => ['faq', 'exec_summary']],
             $this->contextOf(11),
         );
 
@@ -115,7 +121,7 @@ final class StartRepurposeJobToolTest extends AbstractFunctionalTestCase
         self::assertStringContainsString('#' . $uid, $result->content);
 
         $row = $this->get(JobProcessingRepository::class)->findRow($uid) ?? [];
-        self::assertSame('https://example.com/article', $row['source_value']);
+        self::assertSame(self::ARTICLE_URL, $row['source_value']);
         self::assertSame('url', $row['source_type']);
         self::assertSame(11, (int) $row['be_user']);
         self::assertSame(
@@ -173,7 +179,7 @@ final class StartRepurposeJobToolTest extends AbstractFunctionalTestCase
         );
 
         self::assertFalse($result->isError, $result->content);
-        self::assertStringContainsString('https://example.com/article', $result->content);
+        self::assertStringContainsString(self::ARTICLE_URL, $result->content);
         self::assertStringNotContainsString('s3cret', $result->content);
         $row = $this->get(JobProcessingRepository::class)->findRow($this->onlyJobUid()) ?? [];
         self::assertSame('https://example.com/article?token=s3cret#part', $row['source_value'], 'the job keeps the full URL for ingestion');
@@ -195,7 +201,7 @@ final class StartRepurposeJobToolTest extends AbstractFunctionalTestCase
     public function testARunWithoutAnActingUserStartsNothing(): void
     {
         $result = $this->tool()->execute(
-            ['source_url' => 'https://example.com/', 'artifacts' => ['faq']],
+            ['source_url' => self::VALID_SOURCE_URL, 'artifacts' => ['faq']],
             ToolExecutionContext::none(),
         );
 
@@ -207,7 +213,7 @@ final class StartRepurposeJobToolTest extends AbstractFunctionalTestCase
     public function testAUserWithoutAccessToTheRepurposeModuleStartsNothing(): void
     {
         $result = $this->tool()->execute(
-            ['source_url' => 'https://example.com/', 'artifacts' => ['faq']],
+            ['source_url' => self::VALID_SOURCE_URL, 'artifacts' => ['faq']],
             $this->contextOf(12),
         );
 
@@ -223,13 +229,13 @@ final class StartRepurposeJobToolTest extends AbstractFunctionalTestCase
         yield 'not a url' => [['source_url' => 'not a url', 'artifacts' => ['faq']]];
         yield 'file scheme' => [['source_url' => 'file:///etc/passwd', 'artifacts' => ['faq']]];
         yield 'credentials in the url' => [['source_url' => 'https://user:secret@example.com/', 'artifacts' => ['faq']]];
-        yield 'unknown source type' => [['source_url' => 'https://example.com/', 'source_type' => 'pdf_fal', 'artifacts' => ['faq']]];
-        yield 'source type null' => [['source_url' => 'https://example.com/', 'source_type' => null, 'artifacts' => ['faq']]];
-        yield 'source type not a string' => [['source_url' => 'https://example.com/', 'source_type' => 5, 'artifacts' => ['faq']]];
-        yield 'no artifact' => [['source_url' => 'https://example.com/', 'artifacts' => []]];
-        yield 'artifacts missing' => [['source_url' => 'https://example.com/']];
-        yield 'unknown artifact' => [['source_url' => 'https://example.com/', 'artifacts' => ['faq', 'hologram']]];
-        yield 'artifacts not a list' => [['source_url' => 'https://example.com/', 'artifacts' => 'faq']];
+        yield 'unknown source type' => [['source_url' => self::VALID_SOURCE_URL, 'source_type' => 'pdf_fal', 'artifacts' => ['faq']]];
+        yield 'source type null' => [['source_url' => self::VALID_SOURCE_URL, 'source_type' => null, 'artifacts' => ['faq']]];
+        yield 'source type not a string' => [['source_url' => self::VALID_SOURCE_URL, 'source_type' => 5, 'artifacts' => ['faq']]];
+        yield 'no artifact' => [['source_url' => self::VALID_SOURCE_URL, 'artifacts' => []]];
+        yield 'artifacts missing' => [['source_url' => self::VALID_SOURCE_URL]];
+        yield 'unknown artifact' => [['source_url' => self::VALID_SOURCE_URL, 'artifacts' => ['faq', 'hologram']]];
+        yield 'artifacts not a list' => [['source_url' => self::VALID_SOURCE_URL, 'artifacts' => 'faq']];
     }
 
     /** @param array<string, mixed> $arguments */
