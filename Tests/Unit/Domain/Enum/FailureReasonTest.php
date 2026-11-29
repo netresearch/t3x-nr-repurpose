@@ -101,7 +101,7 @@ final class FailureReasonTest extends TestCase
     /** Both directions: a run that cannot end differently is refused, a passing fault is offered. */
     public function testARetryIsOfferedWhereANewRunCanEndDifferently(): void
     {
-        foreach ([FailureReason::SourceEmpty, FailureReason::SourceTooLong, FailureReason::Guardrail, FailureReason::SomeFormatsFailed] as $reason) {
+        foreach ([FailureReason::SourceEmpty, FailureReason::SourceTooLong, FailureReason::Guardrail, FailureReason::SomeFormatsFailed, FailureReason::FinishedFormatsKept] as $reason) {
             self::assertFalse($reason->isRetryable(), $reason->value);
         }
 

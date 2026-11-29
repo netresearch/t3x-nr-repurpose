@@ -405,6 +405,105 @@ final class SourceReviewGenerationTest extends AbstractFunctionalTestCase
         );
     }
 
+    /**
+     * The accepting twin of the test above (#249): the brief passes its check again, but the
+     * job generates nothing, because a new run would delete the approved result. The kept
+     * artifact stays unchanged and can still be approved.
+     */
+    public function testAcceptedRedeliveryKeepsFinishedResultsAndGeneratesNothing(): void
+    {
+        $uid                                                                          = $this->seed();
+        $jobs                                                                         = $this->get(JobProcessingRepository::class);
+        $pool                                                                         = $this->get(ConnectionPool::class);
+        $artifacts                                                                    = $pool->getConnectionForTable('tx_nrrepurpose_domain_model_artifact');
+        $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['nr_repurpose']['sourceReviewMode'] = 'enforce';
+        $policy                                                                       = new SourceReviewPolicy($this->get(ExtensionConfiguration::class));
+        $document                                                                     = new SourceDocument(
+            'Forecast',
+            self::SALES_CLAIM,
+            self::SOURCE_URL,
+            1,
+            'en',
+        );
+        $text              = self::SALES_CLAIM;
+        $acceptedDecisions = $this->createMock(DecisionServiceInterface::class);
+        $acceptedDecisions
+            ->expects(self::exactly(3))
+            ->method('evaluate')
+            ->willReturn(SourceReviewFixture::result());
+        $reviewer                         = new SourceReviewService($acceptedDecisions, $policy);
+        $pointer                          = new SourceReviewPointer($pool);
+        $briefReview                      = $reviewer->review($text, $document, 0, 'content brief');
+        $briefReview['sourcePointerHash'] = $pointer->fingerprint($jobs->findRow($uid));
+        $jobs->setSourceReview($uid, $briefReview);
+        $jobs->markStatus($uid, JobStatus::Generating, 'social_post', 50);
+
+        $artifactUid = $jobs->insertArtifact(
+            $uid,
+            ArtifactType::SocialPost,
+            'linkedin',
+            0,
+            ArtifactStatus::Done,
+        );
+        $jobs->updateArtifact(
+            $artifactUid,
+            [
+                'script_text'   => $text,
+                'source_review' => json_encode(
+                    $reviewer->review($text, $document, 0, 'social post'),
+                    JSON_THROW_ON_ERROR,
+                ),
+            ],
+        );
+        $approval = new ArtifactReviewService($pool, $policy, $pointer);
+        $approval->review($artifactUid, ReviewStatus::Approved, 9, 1793900000);
+
+        $preserved = $artifacts
+            ->select(
+                ['*'],
+                'tx_nrrepurpose_domain_model_artifact',
+                ['uid' => $artifactUid],
+            )
+            ->fetchAssociative();
+        self::assertIsArray($preserved);
+        self::assertSame('approved', $preserved['review_status']);
+        // A killed worker has not called finishJob: the relation counter is still zero.
+        self::assertSame(0, (int) $jobs->findRow($uid)['artifacts']);
+
+        $generator = $this->createMock(ArtifactGeneratorInterface::class);
+        $generator->expects(self::never())->method('generate');
+        $this->runJob($uid, 'enforce', $acceptedDecisions, $generator);
+
+        $row = $jobs->findRow($uid);
+        self::assertNotNull($row);
+        self::assertSame('failed', $row['status']);
+        self::assertSame(FailureReason::FinishedFormatsKept->value, $row['failure_reason']);
+        self::assertSame(1, (int) $row['artifacts']);
+        self::assertSame(
+            $preserved,
+            $artifacts
+                ->select(
+                    ['*'],
+                    'tx_nrrepurpose_domain_model_artifact',
+                    ['uid' => $artifactUid],
+                )
+                ->fetchAssociative(),
+        );
+
+        $loaded = $this->get(JobRepository::class)->findByUid($uid);
+        self::assertInstanceOf(Job::class, $loaded);
+        self::assertSame(FailureReason::FinishedFormatsKept, $loaded->getFailure());
+        self::assertSame(1, $loaded->getDoneArtifactCount());
+        self::assertFalse($loaded->isRetryable());
+
+        // The brief review the run stored again still admits the kept result.
+        $approval->review($artifactUid, ReviewStatus::Approved, 10, 1793900001);
+        $approved = $artifacts
+            ->select(['review_status'], 'tx_nrrepurpose_domain_model_artifact', ['uid' => $artifactUid])
+            ->fetchOne();
+        self::assertSame('approved', $approved);
+    }
+
     public function testOverlappingObserveRunCannotReplaceAnEnforcedBriefReview(): void
     {
         $uid         = $this->seed();

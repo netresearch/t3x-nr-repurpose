@@ -84,6 +84,18 @@ fetch and every PDF page, and a dispatch is bounded by the provider limit
 ADR-001 requires (well under the 1800-second lease and the two hours), so a
 live run does not qualify.
 
+**A run that finds finished artifacts of an earlier run stops.** A message the
+transport delivers again after a worker died takes the job over once the dead
+run's claim has expired. If that run finished a format, its artifact may be
+approved, scheduled or published by now. The new run reads the source and checks
+the brief again as before, so a rejected brief still fails the job with
+``source_review`` and blocks the approval of what is kept. Where it would start
+generating, it generates nothing instead: it deletes the ``pending`` rows of
+formats the dead run never finished, keeps every ``done`` and ``failed`` row, and
+fails the job with ``finished_formats_kept`` (#249). The same rule keeps the
+requeue ``UPDATE`` from passing a failed job with a finished artifact. The editor
+makes the missing formats in a new job.
+
 .. _adr-011-consequences:
 
 Consequences

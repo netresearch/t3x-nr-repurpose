@@ -264,6 +264,105 @@ final class GenerationRunClaimTest extends AbstractFunctionalTestCase
         self::assertSame('', $row['run_token'], 'A finished job holds no claim');
     }
 
+    /**
+     * A takeover of a job whose dead run finished a format generates nothing (#249): the finished
+     * artifact may already be approved, scheduled or published, and a new run would delete it with
+     * its review and publish state and its file. The dead run's unfinished row goes; the job fails
+     * with a reason the result view explains.
+     */
+    public function testATakeoverKeepsTheFinishedArtifactsOfTheDeadRun(): void
+    {
+        $uid  = $this->seedJob();
+        $dead = $this->repository();
+        self::assertTrue($dead->claimRun($uid));
+        $dead->markStatus($uid, JobStatus::Generating, 'social_post', 50);
+        $fileUid     = $this->createFile('published-post.html', '<p>Published</p>');
+        $publishedAt = time() - 600;
+        $done        = $dead->insertArtifact($uid, ArtifactType::Stub, 'default', $fileUid, ArtifactStatus::Done);
+        $pending     = $dead->insertArtifact($uid, ArtifactType::Stub, 'second', 0, ArtifactStatus::Pending);
+        $artifacts   = $this->get(ConnectionPool::class)->getConnectionForTable(self::ARTIFACT_TABLE);
+        $artifacts->update(self::ARTIFACT_TABLE, [
+            'review_status'  => 'approved',
+            'publish_status' => 'published',
+            'publish_at'     => $publishedAt - 60,
+            'published_at'   => $publishedAt,
+        ], ['uid' => $done]);
+        $this->backdateClaim($uid);
+
+        $jobs      = $this->repository();
+        $generator = new ClaimTestGenerator($jobs);
+        $outcome   = $this->orchestrator($jobs, [$generator])->process($uid);
+
+        $kept = $artifacts->select(['*'], self::ARTIFACT_TABLE, ['uid' => $done])->fetchAssociative();
+        self::assertIsArray($kept, 'the finished artifact stays');
+        self::assertSame('done', $kept['status']);
+        self::assertSame('approved', $kept['review_status']);
+        self::assertSame('published', $kept['publish_status']);
+        self::assertSame($publishedAt - 60, (int) $kept['publish_at']);
+        self::assertSame($publishedAt, (int) $kept['published_at']);
+        self::assertSame($fileUid, (int) $kept['file_uid']);
+        self::assertSame('<p>Published</p>', $this->get(ResourceFactory::class)->getFileObject($fileUid)->getContents(), 'its file stays');
+        self::assertFalse($artifacts->select(['uid'], self::ARTIFACT_TABLE, ['uid' => $pending])->fetchOne(), 'the unfinished row goes');
+        self::assertSame(0, $generator->runs, 'nothing is generated again');
+        self::assertSame(RunOutcome::Failed, $outcome);
+        $row = $this->row($uid);
+        self::assertSame('failed', $row['status']);
+        self::assertSame(FailureReason::FinishedFormatsKept->value, $row['failure_reason']);
+        self::assertSame(1, (int) $row['artifacts']);
+        self::assertSame('', $row['run_token'], 'a failed job holds no claim');
+
+        $job = $this->get(JobRepository::class)->findByUid($uid);
+        self::assertInstanceOf(Job::class, $job);
+        self::assertSame(FailureReason::FinishedFormatsKept, $job->getFailure());
+        self::assertSame('failure.title.generating', $job->getFailureTitleKey(), 'the earlier run stopped in generation');
+        self::assertFalse($job->isRetryable(), 'a retry would delete the finished artifact');
+    }
+
+    /**
+     * The other direction of #249: a takeover of a job whose dead run finished nothing clears the
+     * unfinished and failed rows and generates the job again.
+     */
+    public function testATakeoverWithoutAFinishedArtifactGeneratesTheJobAgain(): void
+    {
+        $uid  = $this->seedJob();
+        $dead = $this->repository();
+        self::assertTrue($dead->claimRun($uid));
+        $failed  = $dead->insertArtifact($uid, ArtifactType::Stub, 'default', 0, ArtifactStatus::Failed, 'Stub artifact failed');
+        $pending = $dead->insertArtifact($uid, ArtifactType::Stub, 'second', 0, ArtifactStatus::Pending);
+        $this->backdateClaim($uid);
+
+        $jobs      = $this->repository();
+        $generator = new ClaimTestGenerator($jobs);
+        $outcome   = $this->orchestrator($jobs, [$generator])->process($uid);
+
+        self::assertSame(RunOutcome::Done, $outcome);
+        self::assertSame(1, $generator->runs);
+        $artifacts = $this->get(ConnectionPool::class)->getConnectionForTable(self::ARTIFACT_TABLE);
+        self::assertFalse($artifacts->select(['uid'], self::ARTIFACT_TABLE, ['uid' => $failed])->fetchOne());
+        self::assertFalse($artifacts->select(['uid'], self::ARTIFACT_TABLE, ['uid' => $pending])->fetchOne());
+        self::assertSame(1, $this->artifactCount($uid), "only the new run's artifact");
+        self::assertSame('done', $this->row($uid)['status']);
+    }
+
+    /**
+     * A failed job with a finished artifact is not queued again either, also by a caller that
+     * skips Job::isRetryable(): its run would delete the finished artifact (#249).
+     */
+    public function testAFailedJobWithAFinishedArtifactIsNotQueuedAgain(): void
+    {
+        $uid = $this->seedJob();
+        $this->repository()->insertArtifact($uid, ArtifactType::Stub, 'default', 0, ArtifactStatus::Done);
+        $this->get(ConnectionPool::class)->getConnectionForTable(self::JOB_TABLE)->update(self::JOB_TABLE, [
+            'status'         => 'failed',
+            'failure_reason' => FailureReason::Internal->value,
+            'tstamp'         => time(),
+        ], ['uid' => $uid]);
+
+        self::assertFalse($this->repository()->requeueFailed($uid));
+        self::assertSame('failed', $this->row($uid)['status']);
+        self::assertSame(1, $this->artifactCount($uid));
+    }
+
     /** The blocked delivery comes back once the live claim would expire and leaves the job untouched. */
     public function testTheHandlerDeliversABlockedRunAgainAfterTheLease(): void
     {

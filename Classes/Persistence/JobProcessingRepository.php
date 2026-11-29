@@ -330,7 +330,8 @@ class JobProcessingRepository implements RunHeartbeatInterface
      * Back into the queue. One statement that only a failed job passes, or a stalled one: not
      * finished, written once but not for Job::STALLED_AFTER, no live run holding it and no finished artifact,
      * as a run whose worker died and whose message is gone leaves it (#238); for a stalled job
-     * these are the conditions Job::isRetryable() offers the button under. Of two clicks, or of two people, one run
+     * these are the conditions Job::isRetryable() offers the button under. Neither a failed nor a stalled job with a
+     * finished artifact passes: the new run would delete it (#249). Of two clicks, or of two people, one run
      * starts: the caller dispatches only when this returns true.
      */
     public function requeueFailed(int $jobUid): bool
@@ -366,10 +367,10 @@ class JobProcessingRepository implements RunHeartbeatInterface
                         $expr->gt('tstamp', $queryBuilder->createNamedParameter(0, Connection::PARAM_INT)),
                         $expr->lt('tstamp', $queryBuilder->createNamedParameter($now - Job::STALLED_AFTER, Connection::PARAM_INT)),
                         $this->freeClaim($queryBuilder, $now),
-                        // A new run deletes every artifact; a stalled job's finished ones stay.
-                        $expr->notIn('uid', $this->jobsWithDoneArtifacts($queryBuilder)),
                     ),
                 ),
+                // A new run deletes every artifact; finished ones stay, also of a failed job.
+                $expr->notIn('uid', $this->jobsWithDoneArtifacts($queryBuilder)),
             )
             ->executeStatement() === 1;
     }
@@ -443,6 +444,37 @@ class JobProcessingRepository implements RunHeartbeatInterface
         ]);
 
         return (int) $conn->lastInsertId();
+    }
+
+    /** Whether a run of the job finished a format: that artifact may be approved or published already. */
+    public function hasDoneArtifact(int $jobUid): bool
+    {
+        return $this->connectionPool->getConnectionForTable(self::ARTIFACT_TABLE)
+            ->count('uid', self::ARTIFACT_TABLE, ['job' => $jobUid, 'status' => ArtifactStatus::Done->value]) > 0;
+    }
+
+    /**
+     * Remove the job's pending artifact rows and their files: the formats a run that is gone had
+     * started and not finished. Done and failed rows stay, and the job's counter counts them (#249).
+     *
+     * @throws RunOwnershipLostException
+     */
+    public function deletePendingArtifacts(int $jobUid): void
+    {
+        $this->renewClaim($jobUid);
+        $connection = $this->connectionPool->getConnectionForTable(self::ARTIFACT_TABLE);
+        $criteria   = ['job' => $jobUid, 'status' => ArtifactStatus::Pending->value];
+
+        /** @var list<array{file_uid: int|string|null, subtitle_file_uid: int|string|null}> $rows */
+        $rows = $connection->select(['file_uid', 'subtitle_file_uid'], self::ARTIFACT_TABLE, $criteria)->fetchAllAssociative();
+        foreach ($rows as $row) {
+            foreach (['file_uid', 'subtitle_file_uid'] as $column) {
+                $this->deleteFalFile((int) ($row[$column] ?? 0));
+            }
+        }
+
+        $connection->delete(self::ARTIFACT_TABLE, $criteria);
+        $this->updateJob($jobUid, ['artifacts' => $connection->count('uid', self::ARTIFACT_TABLE, ['job' => $jobUid])]);
     }
 
     /**
