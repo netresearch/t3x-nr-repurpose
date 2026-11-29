@@ -30,7 +30,7 @@ function bundledFontFaces(html) {
 
     return html.replace(GOOGLE_FONTS_IMPORT, (match, quote, href) => {
         families ??= JSON.parse(fs.readFileSync(path.join(FONT_DIR, 'fonts.json'), 'utf8')).families;
-        const url = new URL(href.replace(/&amp;/g, '&'));
+        const url = new URL(href.replaceAll('&amp;', '&'));
         const names = url.searchParams.getAll('family')
             .flatMap((value) => value.split('|'))
             .map((value) => value.split(':')[0].trim());
@@ -58,9 +58,9 @@ function arg(name, def) {
 }
 
 (async () => {
-    const width = parseInt(arg('width', '1200'), 10);
+    const width = Number.parseInt(arg('width', '1200'), 10);
     const heightA = arg('height', 'auto');
-    const scale = parseFloat(arg('scale', '1'));
+    const scale = Number.parseFloat(arg('scale', '1'));
     const out = arg('out');
     const transparent = process.argv.includes('--transparent');
     const pdf = process.argv.includes('--pdf');
@@ -95,7 +95,7 @@ function arg(name, def) {
 
     try {
         const context = await browser.newContext({
-            viewport: { width, height: heightA === 'auto' ? 10 : parseInt(heightA, 10) },
+            viewport: { width, height: heightA === 'auto' ? 10 : Number.parseInt(heightA, 10) },
             deviceScaleFactor: scale, // CONTEXT-level option
             javaScriptEnabled: false, // injected <script>/on* handlers never run
             serviceWorkers: 'block',
