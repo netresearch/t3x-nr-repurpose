@@ -261,6 +261,7 @@ final class WebhookSocialPublisherTest extends TestCase
             $this->publisher([])->publish($this->post());
             self::fail('Expected a refusal');
         } catch (SocialPublishException) {
+            // Expected: the assertion below checks that no request was sent.
         }
 
         self::assertSame(1, $this->http->unconsumed());

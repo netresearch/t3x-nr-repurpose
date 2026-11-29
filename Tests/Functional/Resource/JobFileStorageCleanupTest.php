@@ -25,6 +25,9 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
  */
 final class JobFileStorageCleanupTest extends AbstractFunctionalTestCase
 {
+    /** Content of the probe file. */
+    private const string CONTENT = "plain\n";
+
     protected array $testExtensionsToLoad = [
         'netresearch/nr-vault',
         'netresearch/nr-llm',
@@ -44,7 +47,7 @@ final class JobFileStorageCleanupTest extends AbstractFunctionalTestCase
         FailsOnMetaDataUpdateListener::$fail = true;
 
         try {
-            $this->get(JobFileStorage::class)->store("plain\n", 'cleanup-probe.txt', $provenance);
+            $this->get(JobFileStorage::class)->store(self::CONTENT, 'cleanup-probe.txt', $provenance);
             self::fail('The metadata failure must reach the caller.');
         } catch (RuntimeException $e) {
             self::assertSame(1790000901, $e->getCode());
@@ -58,10 +61,10 @@ final class JobFileStorageCleanupTest extends AbstractFunctionalTestCase
     {
         $provenance = new AiProvenance('nr_repurpose 9.9.9', DigitalSourceType::TrainedAlgorithmicMedia);
 
-        $file = $this->get(JobFileStorage::class)->store("plain\n", 'cleanup-probe.txt', $provenance);
+        $file = $this->get(JobFileStorage::class)->store(self::CONTENT, 'cleanup-probe.txt', $provenance);
 
         self::assertCount(1, $this->storedIdentifiers());
-        self::assertSame("plain\n", $file->getContents());
+        self::assertSame(self::CONTENT, $file->getContents());
     }
 
     /**

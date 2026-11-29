@@ -53,7 +53,10 @@ final class SourceIngestionServiceTest extends AbstractFunctionalTestCase
     private function explodingVision(): PdfVisionExtractor
     {
         return new class extends PdfVisionExtractor {
-            public function __construct() {}
+            public function __construct()
+            {
+                // Skips the parent constructor: this test double needs none of its dependencies.
+            }
 
             public function ocrPage(string $absPdfPath, int $page, int $beUser, int $dpi = 200): string
             {

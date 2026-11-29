@@ -33,6 +33,9 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 #[CoversClass(PageSourceReader::class)]
 final class PageSourceReaderTest extends AbstractFunctionalTestCase
 {
+    /** Frontend URL of fixture page 10. */
+    private const string PAGE_URL = 'https://www.example.org/about';
+
     private const int ADMIN = 1;
 
     private const int EDITOR = 2;
@@ -56,10 +59,10 @@ final class PageSourceReaderTest extends AbstractFunctionalTestCase
     {
         $document = $this->reader()->read(JobSnapshots::of(['source_type' => 'page', 'source_value' => '10', 'be_user' => self::ADMIN]));
 
-        self::assertSame(['https://www.example.org/about'], $this->fetched);
+        self::assertSame([self::PAGE_URL], $this->fetched);
         self::assertSame('Text of /about', $document->text);
         self::assertSame('Fetched title', $document->title);
-        self::assertSame('https://www.example.org/about', $document->sourceLabel);
+        self::assertSame(self::PAGE_URL, $document->sourceLabel);
     }
 
     #[Test]
@@ -110,7 +113,7 @@ final class PageSourceReaderTest extends AbstractFunctionalTestCase
         self::assertTrue($report->cutByTextLimit);
         // Team went over the limit, People never got its turn.
         self::assertSame(2, $report->pagesLeftOut);
-        self::assertSame(['https://www.example.org/about', 'https://www.example.org/about/team'], $this->fetched);
+        self::assertSame([self::PAGE_URL, 'https://www.example.org/about/team'], $this->fetched);
     }
 
     #[Test]

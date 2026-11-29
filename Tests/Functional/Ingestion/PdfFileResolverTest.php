@@ -20,6 +20,9 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 final class PdfFileResolverTest extends AbstractFunctionalTestCase
 {
+    /** Backend users with and without access to the PDF file mount. */
+    private const string SOURCE_USERS_FIXTURE = '/../Source/Fixtures/SourceUsers.csv';
+
     public function testResolvesFalAttachedPdfToReadableLocalPath(): void
     {
         $storage = $this->get(StorageRepository::class)->getDefaultStorage();
@@ -90,7 +93,7 @@ final class PdfFileResolverTest extends AbstractFunctionalTestCase
     /** The file the form accepted may have moved out of the owner's mounts since. */
     public function testRefusesAFileTheJobOwnerMayNotRead(): void
     {
-        $this->importCSVDataSet(__DIR__ . '/../Source/Fixtures/SourceUsers.csv');
+        $this->importCSVDataSet(__DIR__ . self::SOURCE_USERS_FIXTURE);
         $file = $this->createFile('other', 'outside.pdf');
         $this->attachToJob(5, $file);
 
@@ -102,7 +105,7 @@ final class PdfFileResolverTest extends AbstractFunctionalTestCase
 
     public function testRefusesTheFileOfAJobOwnerWhoIsNoLongerEnabled(): void
     {
-        $this->importCSVDataSet(__DIR__ . '/../Source/Fixtures/SourceUsers.csv');
+        $this->importCSVDataSet(__DIR__ . self::SOURCE_USERS_FIXTURE);
         $file = $this->createFile('allowed', 'report.pdf');
         $this->attachToJob(6, $file);
 
@@ -114,7 +117,7 @@ final class PdfFileResolverTest extends AbstractFunctionalTestCase
 
     public function testResolvesAFileInTheJobOwnersMount(): void
     {
-        $this->importCSVDataSet(__DIR__ . '/../Source/Fixtures/SourceUsers.csv');
+        $this->importCSVDataSet(__DIR__ . self::SOURCE_USERS_FIXTURE);
         $file = $this->createFile('allowed', 'report.pdf');
         $this->attachToJob(8, $file);
 

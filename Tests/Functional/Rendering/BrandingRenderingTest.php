@@ -26,6 +26,15 @@ use TYPO3\CMS\Core\View\ViewFactoryInterface;
  */
 final class BrandingRenderingTest extends AbstractFunctionalTestCase
 {
+    /** Source label the templates print. */
+    private const string SOURCE_LABEL = 'https://example.com/';
+
+    /** Schaubild template of the Netresearch theme. */
+    private const string SCHAUBILD_TEMPLATE = 'Schaubild/Nr';
+
+    /** Story template of the Netresearch theme. */
+    private const string STORY_TEMPLATE = 'Story/Nr';
+
     private const string LOGO_TITLE = '<title>Netresearch DTT GmbH</title>';
 
     private const string FRAME = '<path fill="#2F99A4" d="M209.6,0V31.62h32.77a26.38,26.38,0,0,1,26.44,26.43V242';
@@ -57,10 +66,10 @@ final class BrandingRenderingTest extends AbstractFunctionalTestCase
     public static function nrTemplates(): array
     {
         $schaubild = ['title' => 'Title', 'bodyHtml' => '<p>Body</p>', 'language' => 'de', 'aiLabel' => 'KI-generiert'];
-        $story     = ['headline' => 'Headline', 'subline' => 'Subline', 'slideIndex' => 2, 'slideTotal' => 3, 'sourceLabel' => 'https://example.com/', 'aiLabel' => 'AI-generated'];
+        $story     = ['headline' => 'Headline', 'subline' => 'Subline', 'slideIndex' => 2, 'slideTotal' => 3, 'sourceLabel' => self::SOURCE_LABEL, 'aiLabel' => 'AI-generated'];
         $deck      = [
             'language'    => 'de',
-            'sourceLabel' => 'https://example.com/',
+            'sourceLabel' => self::SOURCE_LABEL,
             'content'     => [
                 'title'       => 'Deck',
                 'subtitle'    => 'Sub',
@@ -71,17 +80,17 @@ final class BrandingRenderingTest extends AbstractFunctionalTestCase
         ];
         $handout = [
             'language'    => 'de',
-            'sourceLabel' => 'https://example.com/',
+            'sourceLabel' => self::SOURCE_LABEL,
             'labels'      => ['keyFacts' => 'Key facts'],
             'content'     => ['title' => 'Handout', 'lead' => 'Lead', 'sections' => [['heading' => 'H', 'paragraphs' => ['P']]], 'keyFacts' => ['F']],
         ];
 
         return [
-            'Schaubild, opaque'                => ['Schaubild/Nr', $schaubild + ['transparent' => false], 1, 1],
-            'Schaubild, transparent overlay'   => ['Schaubild/Nr', $schaubild + ['transparent' => true], 1, 1],
-            'Story cover'                      => ['Story/Nr', $story + ['role' => 'cover', 'transparent' => false], 1, 1],
-            'Story point'                      => ['Story/Nr', $story + ['role' => 'point', 'transparent' => false], 1, 1],
-            'Story outro, transparent overlay' => ['Story/Nr', $story + ['role' => 'outro', 'transparent' => true], 1, 1],
+            'Schaubild, opaque'                => [self::SCHAUBILD_TEMPLATE, $schaubild + ['transparent' => false], 1, 1],
+            'Schaubild, transparent overlay'   => [self::SCHAUBILD_TEMPLATE, $schaubild + ['transparent' => true], 1, 1],
+            'Story cover'                      => [self::STORY_TEMPLATE, $story + ['role' => 'cover', 'transparent' => false], 1, 1],
+            'Story point'                      => [self::STORY_TEMPLATE, $story + ['role' => 'point', 'transparent' => false], 1, 1],
+            'Story outro, transparent overlay' => [self::STORY_TEMPLATE, $story + ['role' => 'outro', 'transparent' => true], 1, 1],
             // One logo per slide, since every slide is its own PDF page; the company link on
             // the title and the closing slide.
             'Slide deck' => ['SlideDeck/Nr', $deck, 4, 2],
@@ -113,7 +122,7 @@ final class BrandingRenderingTest extends AbstractFunctionalTestCase
     /** @return array<string, array{0: string}> */
     public static function storyTemplates(): array
     {
-        return ['Netresearch theme' => ['Story/Nr'], 'Neutral theme' => ['Story/Neutral']];
+        return ['Netresearch theme' => [self::STORY_TEMPLATE], 'Neutral theme' => ['Story/Neutral']];
     }
 
     /**
@@ -124,7 +133,7 @@ final class BrandingRenderingTest extends AbstractFunctionalTestCase
     #[DataProvider('storyTemplates')]
     public function testTheStoryKeepsItsElementsOutOfTheStoryUiBandsAlsoInTheVideo(string $template): void
     {
-        $html = $this->render($template, ['headline' => 'H', 'subline' => 'S', 'role' => 'point', 'slideIndex' => 2, 'slideTotal' => 3, 'sourceLabel' => 'https://example.com/', 'transparent' => false, 'aiLabel' => 'AI-generated']);
+        $html = $this->render($template, ['headline' => 'H', 'subline' => 'S', 'role' => 'point', 'slideIndex' => 2, 'slideTotal' => 3, 'sourceLabel' => self::SOURCE_LABEL, 'transparent' => false, 'aiLabel' => 'AI-generated']);
 
         // padding: top horizontal bottom
         self::assertSame(1, preg_match('~\.story\s*\{[^}]*\bpadding:\s*\d+px\s+\d+px\s+(\d+)px\s*;~', $html, $padding), 'three-value padding on .story');
@@ -136,7 +145,7 @@ final class BrandingRenderingTest extends AbstractFunctionalTestCase
         self::assertSame(1, preg_match('~<div class="story__meta">\s*<div class="ai-label">AI-generated</div>\s*<div class="story__indicator">2/3</div>\s*</div>~', $html), $html);
         self::assertSame(0, preg_match('~\.(?:ai-label|story__indicator)\s*\{[^}]*\b(?:top|position):~', $html), 'no own position for the label or the indicator');
 
-        if ($template === 'Story/Nr') {
+        if ($template === self::STORY_TEMPLATE) {
             self::assertSame(1, preg_match('~\.story__header\s*\{[^}]*\btop:\s*(\d+)px~', $html, $header), 'top on .story__header');
             self::assertGreaterThanOrEqual(self::STORY_SAFE_EDGE, (int) $header[1], 'top of .story__header');
         }
@@ -146,8 +155,8 @@ final class BrandingRenderingTest extends AbstractFunctionalTestCase
     public static function transparentFooters(): array
     {
         return [
-            'Schaubild' => ['Schaubild/Nr', ['title' => 'T', 'bodyHtml' => '<p>B</p>', 'language' => 'de', 'aiLabel' => null], 'schaubild__footer'],
-            'Story'     => ['Story/Nr', ['headline' => 'H', 'subline' => 'S', 'role' => 'outro', 'slideIndex' => 3, 'slideTotal' => 3, 'sourceLabel' => 'https://example.com/', 'aiLabel' => null], 'story__brand'],
+            'Schaubild' => [self::SCHAUBILD_TEMPLATE, ['title' => 'T', 'bodyHtml' => '<p>B</p>', 'language' => 'de', 'aiLabel' => null], 'schaubild__footer'],
+            'Story'     => [self::STORY_TEMPLATE, ['headline' => 'H', 'subline' => 'S', 'role' => 'outro', 'slideIndex' => 3, 'slideTotal' => 3, 'sourceLabel' => self::SOURCE_LABEL, 'aiLabel' => null], 'story__brand'],
         ];
     }
 
@@ -175,7 +184,7 @@ final class BrandingRenderingTest extends AbstractFunctionalTestCase
     #[DataProvider('storyTemplates')]
     public function testTheStoryCopyHasADarkPlateOnlyOverAKiBackground(string $template): void
     {
-        $variables = ['headline' => 'H', 'subline' => 'S', 'role' => 'outro', 'slideIndex' => 3, 'slideTotal' => 3, 'sourceLabel' => 'https://example.com/', 'aiLabel' => null];
+        $variables = ['headline' => 'H', 'subline' => 'S', 'role' => 'outro', 'slideIndex' => 3, 'slideTotal' => 3, 'sourceLabel' => self::SOURCE_LABEL, 'aiLabel' => null];
         $plate     = '~\.story__plate\s*\{[^}]*\bbackground:\s*#[0-9a-f]{6};[^}]*\bbox-decoration-break:\s*clone;~';
         $indicator = '~\.story__indicator\s*\{[^}]*\bbackground:\s*#[0-9a-f]{6};~';
 
@@ -216,7 +225,7 @@ final class BrandingRenderingTest extends AbstractFunctionalTestCase
     #[DataProvider('storyTemplates')]
     public function testTheStoryCopyCannotGrowIntoTheLogo(string $template): void
     {
-        $variables = ['headline' => 'H', 'subline' => 'S', 'slideIndex' => 1, 'slideTotal' => 3, 'sourceLabel' => 'https://example.com/', 'aiLabel' => null];
+        $variables = ['headline' => 'H', 'subline' => 'S', 'slideIndex' => 1, 'slideTotal' => 3, 'sourceLabel' => self::SOURCE_LABEL, 'aiLabel' => null];
 
         foreach (['cover', 'point', 'outro'] as $role) {
             $html = $this->render($template, $variables + ['role' => $role, 'transparent' => true]);

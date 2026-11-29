@@ -128,10 +128,11 @@ final class SlideDeckGeneratorTest extends TextGeneratorTestCase
 
     public function testSlidesAreCappedAndIncompleteOnesDropped(): void
     {
-        $slides = [['heading' => 'No bullets', 'bullets' => []], 'not an object'];
-        foreach (range(1, 12) as $i) {
-            $slides[] = ['heading' => str_repeat('H', 100), 'bullets' => array_fill(0, 7, str_repeat('b', 200))];
-        }
+        $slides = [
+            ['heading' => 'No bullets', 'bullets' => []],
+            'not an object',
+            ...array_fill(0, 12, ['heading' => str_repeat('H', 100), 'bullets' => array_fill(0, 7, str_repeat('b', 200))]),
+        ];
 
         self::assertTrue($this->generatorWithAnswer(['title' => 'T', 'subtitle' => '', 'slides' => $slides, 'takeaway' => ''])->generate($this->context()));
 
@@ -156,7 +157,10 @@ final class SlideDeckGeneratorTest extends TextGeneratorTestCase
         self::assertFileDoesNotExist($this->printer->written[0]);
 
         $this->storage = new class extends JobFileStorage {
-            public function __construct() {}
+            public function __construct()
+            {
+                // Skips the parent constructor: this test double needs none of its dependencies.
+            }
 
             public function store(string $content, string $fileName, ?AiProvenance $provenance = null, ?string $alternative = null): File
             {

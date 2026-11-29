@@ -45,7 +45,10 @@ final class StubArtifactGeneratorTest extends TestCase
             /** @var list<array{status: string, error: ?string}> */
             public array $inserted = [];
 
-            public function __construct() {}
+            public function __construct()
+            {
+                // Skips the parent constructor: this test double needs none of its dependencies.
+            }
 
             public function insertArtifact(int $jobUid, ArtifactType $type, string $variant, int $fileUid, ArtifactStatus $status, ?string $error = null): int
             {
@@ -68,7 +71,10 @@ final class StubArtifactGeneratorTest extends TestCase
         $storage = new class extends JobFileStorage {
             public string $content = '';
 
-            public function __construct() {}
+            public function __construct()
+            {
+                // Skips the parent constructor: this test double needs none of its dependencies.
+            }
 
             public function store(string $content, string $fileName, ?AiProvenance $provenance = null, ?string $alternative = null): File
             {
@@ -78,7 +84,10 @@ final class StubArtifactGeneratorTest extends TestCase
             }
         };
         $jobs = new class extends JobProcessingRepository {
-            public function __construct() {}
+            public function __construct()
+            {
+                // Skips the parent constructor: this test double needs none of its dependencies.
+            }
 
             public function insertArtifact(int $jobUid, ArtifactType $type, string $variant, int $fileUid, ArtifactStatus $status, ?string $error = null): int
             {

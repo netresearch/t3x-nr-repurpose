@@ -29,6 +29,9 @@ use TYPO3\CMS\Extbase\Persistence\PersistenceManagerInterface;
 
 final class JobSubmissionServiceTest extends AbstractFunctionalTestCase
 {
+    /** Source URL of the submitted job. */
+    private const string SOURCE_URL = 'https://example.com/';
+
     public function testSubmitPersistsJobAndDispatchesMessage(): void
     {
         $dispatched = [];
@@ -52,7 +55,7 @@ final class JobSubmissionServiceTest extends AbstractFunctionalTestCase
         );
 
         $job = new Job();
-        $job->setSourceValue('https://example.com/');
+        $job->setSourceValue(self::SOURCE_URL);
 
         $uid = $service->submit($job, 1);
 
@@ -92,7 +95,7 @@ final class JobSubmissionServiceTest extends AbstractFunctionalTestCase
         $service = new JobSubmissionService($this->get(JobRepository::class), $this->get(PersistenceManagerInterface::class), $bus, $jobs);
 
         $job = new Job();
-        $job->setSourceValue('https://example.com/');
+        $job->setSourceValue(self::SOURCE_URL);
 
         $uid        = $service->submit($job, 1);
         $dispatched = [];
@@ -126,7 +129,7 @@ final class JobSubmissionServiceTest extends AbstractFunctionalTestCase
         $service = new JobSubmissionService($this->get(JobRepository::class), $this->get(PersistenceManagerInterface::class), $bus, $this->get(JobProcessingRepository::class));
 
         $job = new Job();
-        $job->setSourceValue('https://example.com/');
+        $job->setSourceValue(self::SOURCE_URL);
 
         $row = $this->get(JobProcessingRepository::class)->findRow($service->submit($job, 1)) ?? [];
 
@@ -181,7 +184,7 @@ final class JobSubmissionServiceTest extends AbstractFunctionalTestCase
         $service = new JobSubmissionService($this->get(JobRepository::class), $this->get(PersistenceManagerInterface::class), $bus, $this->get(JobProcessingRepository::class));
 
         $job = new Job();
-        $job->setSourceValue('https://example.com/');
+        $job->setSourceValue(self::SOURCE_URL);
         $job->setWantStory(false);
         $job->setWantVideo(true);
 

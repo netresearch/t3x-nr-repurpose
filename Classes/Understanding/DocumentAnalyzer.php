@@ -232,9 +232,10 @@ final readonly class DocumentAnalyzer implements DocumentAnalyzerInterface
             );
         }
 
-        $language = is_string($decoded['language'] ?? null) && $decoded['language'] !== ''
+        $fallbackLanguage = $document->languageHint !== '' ? $document->languageHint : 'en';
+        $language         = is_string($decoded['language'] ?? null) && $decoded['language'] !== ''
             ? strtolower(substr($decoded['language'], 0, 5))
-            : ($document->languageHint !== '' ? $document->languageHint : 'en');
+            : $fallbackLanguage;
 
         $audience = is_string($decoded['audience'] ?? null) ? trim($decoded['audience']) : '';
 

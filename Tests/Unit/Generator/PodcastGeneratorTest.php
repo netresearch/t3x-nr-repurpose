@@ -140,7 +140,11 @@ final class PodcastGeneratorTest extends TestCase
 
             public function probeDurationSeconds(string $path): float
             {
-                return str_contains($path, 'turn-0.') ? 3.0 : (str_contains($path, 'turn-1.') ? 2.0 : 1.0);
+                return match (true) {
+                    str_contains($path, 'turn-0.') => 3.0,
+                    str_contains($path, 'turn-1.') => 2.0,
+                    default                        => 1.0,
+                };
             }
         };
     }
@@ -183,7 +187,10 @@ final class PodcastGeneratorTest extends TestCase
 
             public ?string $insertedType = null;
 
-            public function __construct() {}
+            public function __construct()
+            {
+                // Skips the parent constructor: this test double needs none of its dependencies.
+            }
 
             public function insertArtifact(int $jobUid, ArtifactType $type, string $variant, int $fileUid, ArtifactStatus $status, ?string $error = null): int
             {

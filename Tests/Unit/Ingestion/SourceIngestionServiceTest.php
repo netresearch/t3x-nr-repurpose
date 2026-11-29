@@ -84,7 +84,10 @@ final class SourceIngestionServiceTest extends TestCase
         $vision = new class extends PdfVisionExtractor {
             public int $calls = 0;
 
-            public function __construct() {}
+            public function __construct()
+            {
+                // Skips the parent constructor: this test double needs none of its dependencies.
+            }
 
             public function ocrPage(string $absPdfPath, int $page, int $beUser, int $dpi = 200): string
             {
@@ -98,7 +101,10 @@ final class SourceIngestionServiceTest extends TestCase
         $layout = new PdfLayoutExtractor($runner);
 
         $fetcher = new class extends WebPageFetcher {
-            public function __construct() {}
+            public function __construct()
+            {
+                // Skips the parent constructor: this test double needs none of its dependencies.
+            }
         };
 
         // Only resolve() is replaced: release() is the real one, so the tests see
@@ -161,7 +167,10 @@ final class SourceIngestionServiceTest extends TestCase
 
         $service = new SourceIngestionService(
             new class extends WebPageFetcher {
-                public function __construct() {}
+                public function __construct()
+                {
+                    // Skips the parent constructor: this test double needs none of its dependencies.
+                }
             },
             $this->createStub(PdfFileResolver::class),
             $this->createStub(PdfTextExtractor::class),
@@ -390,6 +399,7 @@ final class SourceIngestionServiceTest extends TestCase
                 ->ingest(JobSnapshots::of(['uid' => 11, 'source_type' => 'pdf_url', 'source_value' => 'https://example.com/x.pdf', 'pdf_mode' => 'text', 'be_user' => 0]));
             self::fail('An empty PDF must fail the ingestion');
         } catch (IngestionException) {
+            // Expected: the assertion below checks what the failed ingestion left behind.
         }
 
         self::assertFileDoesNotExist($download);
@@ -528,12 +538,18 @@ final class SourceIngestionServiceTest extends TestCase
         };
         $service = new SourceIngestionService(
             new class extends WebPageFetcher {
-                public function __construct() {}
+                public function __construct()
+                {
+                    // Skips the parent constructor: this test double needs none of its dependencies.
+                }
             },
             $resolver,
             $text,
             new class extends PdfVisionExtractor {
-                public function __construct() {}
+                public function __construct()
+                {
+                    // Skips the parent constructor: this test double needs none of its dependencies.
+                }
             },
             new PdfLayoutExtractor(new class implements PopplerRunnerInterface {
                 public function rasterizePage(string $absPdfPath, int $page, int $dpi = 200): string

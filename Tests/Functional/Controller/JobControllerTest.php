@@ -57,6 +57,15 @@ use TYPO3\CMS\Extbase\Service\ExtensionService;
 #[CoversClass(JobController::class)]
 final class JobControllerTest extends AbstractFunctionalTestCase
 {
+    /** Page tree with the source pages a job can start from. */
+    private const string SOURCE_PAGES_FIXTURE = '/../Source/Fixtures/SourcePages.csv';
+
+    /** Label of fixture page 10 as the source picker shows it. */
+    private const string SOURCE_PAGE_LABEL = 'About [10]';
+
+    /** Source URL of the jobs these tests create. */
+    private const string REPORT_URL = 'https://example.com/report';
+
     private const string MODULE_SPECIFIER = '@netresearch/nr-repurpose/job-new.js';
 
     private const string RETRY_BUTTON = 'Start this job again';
@@ -150,12 +159,12 @@ final class JobControllerTest extends AbstractFunctionalTestCase
     #[Test]
     public function newActionStartsOnThePageOfTheModule(): void
     {
-        $this->importCSVDataSet(__DIR__ . '/../Source/Fixtures/SourcePages.csv');
+        $this->importCSVDataSet(__DIR__ . self::SOURCE_PAGES_FIXTURE);
 
         $document = $this->parse($this->renderAction('new', [], ['id' => '10']));
 
         self::assertSame('10', $this->element($document, 'nrrepurpose-sourcePage')->getAttribute('value'));
-        self::assertSame('About [10]', trim($this->element($document, 'nrrepurpose-sourcePage-item')->textContent));
+        self::assertSame(self::SOURCE_PAGE_LABEL, trim($this->element($document, 'nrrepurpose-sourcePage-item')->textContent));
         $selected = $this->xpath($document, '//select[@id="nrrepurpose-sourceType"]/option[@selected]');
         self::assertCount(1, $selected);
         self::assertSame('page', $selected[0]->getAttribute('value'));
@@ -165,7 +174,7 @@ final class JobControllerTest extends AbstractFunctionalTestCase
     #[Test]
     public function newActionIgnoresAPageTheUserMayNotRead(): void
     {
-        $this->importCSVDataSet(__DIR__ . '/../Source/Fixtures/SourcePages.csv');
+        $this->importCSVDataSet(__DIR__ . self::SOURCE_PAGES_FIXTURE);
 
         $document = $this->parse((string) $this->dispatch('new', [], self::EDITOR, 'GET', ['id' => '2'])->getBody());
 
@@ -231,7 +240,7 @@ final class JobControllerTest extends AbstractFunctionalTestCase
     #[Test]
     public function createActionRefusesAPageTheUserMayNotReadAndCreatesNoJob(): void
     {
-        $this->importCSVDataSet(__DIR__ . '/../Source/Fixtures/SourcePages.csv');
+        $this->importCSVDataSet(__DIR__ . self::SOURCE_PAGES_FIXTURE);
 
         $response = $this->dispatch('create', $this->newJobArguments('page') + ['sourcePage' => 2], self::EDITOR, 'POST');
 
@@ -244,7 +253,7 @@ final class JobControllerTest extends AbstractFunctionalTestCase
     #[Test]
     public function aRefusedSourceKeepsWhatTheEditorFilledIn(): void
     {
-        $this->importCSVDataSet(__DIR__ . '/../Source/Fixtures/SourcePages.csv');
+        $this->importCSVDataSet(__DIR__ . self::SOURCE_PAGES_FIXTURE);
         $arguments = $this->newJobArguments('page', ['theme' => 'neutral', 'wantFaq' => '1']) + ['sourcePage' => 14, 'sourceDepth' => 0];
         $arguments['newJob'] += ['wantPodcast' => '0'];
 
@@ -272,7 +281,7 @@ final class JobControllerTest extends AbstractFunctionalTestCase
     #[Test]
     public function createActionStoresThePickedPageAndItsDepth(): void
     {
-        $this->importCSVDataSet(__DIR__ . '/../Source/Fixtures/SourcePages.csv');
+        $this->importCSVDataSet(__DIR__ . self::SOURCE_PAGES_FIXTURE);
         $this->createSite();
 
         $response = $this->dispatch('create', $this->newJobArguments('page') + ['sourcePage' => 10, 'sourceDepth' => 2], self::ADMIN, 'POST');
@@ -282,13 +291,13 @@ final class JobControllerTest extends AbstractFunctionalTestCase
             ->select(['source_type', 'source_value', 'source_depth', 'source_label', 'source_url', 'be_user'], 'tx_nrrepurpose_domain_model_job')
             ->fetchAssociative();
         self::assertIsArray($row);
-        self::assertSame(['page', '10', 2, 'About [10]', 'https://www.example.org/about', self::ADMIN], [$row['source_type'], $row['source_value'], (int) $row['source_depth'], $row['source_label'], $row['source_url'], (int) $row['be_user']]);
+        self::assertSame(['page', '10', 2, self::SOURCE_PAGE_LABEL, 'https://www.example.org/about', self::ADMIN], [$row['source_type'], $row['source_value'], (int) $row['source_depth'], $row['source_label'], $row['source_url'], (int) $row['be_user']]);
     }
 
     #[Test]
     public function createActionWarnsWhenTheTreeIsOverThePageLimit(): void
     {
-        $this->importCSVDataSet(__DIR__ . '/../Source/Fixtures/SourcePages.csv');
+        $this->importCSVDataSet(__DIR__ . self::SOURCE_PAGES_FIXTURE);
         $this->get(ExtensionConfiguration::class)->set('nr_repurpose', ['maxSourcePages' => 1]);
         $this->createSite();
 
@@ -310,11 +319,11 @@ final class JobControllerTest extends AbstractFunctionalTestCase
     #[Test]
     public function theJobListAndResultViewShowThePickedItemsTitleAndId(): void
     {
-        $job = $this->insertSourceJob(['source_type' => 'page', 'source_value' => '10', 'source_label' => 'About [10]', 'source_depth' => 2]);
+        $job = $this->insertSourceJob(['source_type' => 'page', 'source_value' => '10', 'source_label' => self::SOURCE_PAGE_LABEL, 'source_depth' => 2]);
 
         self::assertStringContainsString('title="About [10]"', $this->renderAction('list'));
         $show = $this->renderAction('show', ['job' => $job]);
-        self::assertStringContainsString('About [10]', $show);
+        self::assertStringContainsString(self::SOURCE_PAGE_LABEL, $show);
         self::assertStringContainsString('2 levels of subpages', $show);
     }
 
@@ -322,7 +331,7 @@ final class JobControllerTest extends AbstractFunctionalTestCase
     public function theResultViewShowsWhatAPageSourceLeftOut(): void
     {
         $report = new SourceReport(pagesUsed: 3, pagesFailed: 1, skippedHidden: 2, pagesLeftOut: 4, cutByPageLimit: true, cutByTextLimit: true, maxPages: 25, maxChars: 1000);
-        $job    = $this->insertSourceJob(['source_type' => 'page', 'source_value' => '10', 'source_label' => 'About [10]', 'source_report' => $report->toJson()]);
+        $job    = $this->insertSourceJob(['source_type' => 'page', 'source_value' => '10', 'source_label' => self::SOURCE_PAGE_LABEL, 'source_report' => $report->toJson()]);
 
         $document = $this->parse($this->renderAction('show', ['job' => $job]));
         $callout  = $this->element($document, 'nrrepurpose-source-report')->textContent;
@@ -580,7 +589,7 @@ final class JobControllerTest extends AbstractFunctionalTestCase
     #[Test]
     public function listActionDrawsANamedProgressBar(): void
     {
-        $job = $this->insertJob('https://example.com/report', 'queued');
+        $job = $this->insertJob(self::REPORT_URL, 'queued');
 
         $body = $this->renderAction('list');
 
@@ -599,7 +608,7 @@ final class JobControllerTest extends AbstractFunctionalTestCase
     public function listActionShowsNoPagerWhenAllJobsFitOnOnePage(): void
     {
         for ($i = 0; $i < self::JOBS_PER_PAGE; ++$i) {
-            $this->insertJob('https://example.com/report-' . $i, 'done');
+            $this->insertJob(self::REPORT_URL . '-' . $i, 'done');
         }
 
         $body = $this->renderAction('list');
@@ -612,7 +621,7 @@ final class JobControllerTest extends AbstractFunctionalTestCase
     public function listActionPagesTheJobsWithTheCorePager(): void
     {
         for ($i = 0; $i < self::JOBS_PER_PAGE + 5; ++$i) {
-            $this->insertJob('https://example.com/report-' . $i, 'done');
+            $this->insertJob(self::REPORT_URL . '-' . $i, 'done');
         }
 
         $first = $this->renderAction('list');
@@ -636,7 +645,7 @@ final class JobControllerTest extends AbstractFunctionalTestCase
     #[Test]
     public function listActionTreatsAPageBelowOneAsTheFirstPage(): void
     {
-        $this->insertJob('https://example.com/report', 'done');
+        $this->insertJob(self::REPORT_URL, 'done');
 
         self::assertSame(1, substr_count($this->renderAction('list', ['currentPage' => 0]), '<td class="col-control">'));
     }
@@ -651,7 +660,7 @@ final class JobControllerTest extends AbstractFunctionalTestCase
     public function listActionShowsTheLastPageForAPageNumberTooLargeForAnInteger(): void
     {
         for ($i = 0; $i < self::JOBS_PER_PAGE + 5; ++$i) {
-            $this->insertJob('https://example.com/report-' . $i, 'done');
+            $this->insertJob(self::REPORT_URL . '-' . $i, 'done');
         }
 
         $warnings = [];
@@ -691,7 +700,7 @@ final class JobControllerTest extends AbstractFunctionalTestCase
         }
 
         for ($i = 0; $i < $jobs; ++$i) {
-            $job = $this->insertJob('https://example.com/report-' . $i, 'done');
+            $job = $this->insertJob(self::REPORT_URL . '-' . $i, 'done');
             $this->insertArtifact($job, ['type' => 'podcast']);
             $this->insertArtifact($job, ['type' => 'schaubild', 'status' => 'failed']);
         }
@@ -744,7 +753,7 @@ final class JobControllerTest extends AbstractFunctionalTestCase
     #[Test]
     public function showActionReloadsARunningJobWithANonceScript(): void
     {
-        $job = $this->insertJob('https://example.com/report', 'queued');
+        $job = $this->insertJob(self::REPORT_URL, 'queued');
 
         // The inline reload needs the nonce, or the backend CSP blocks it. Whether the template asks
         // for it with csp="true" rather than the deprecated useNonce is checked on the template
@@ -773,7 +782,7 @@ final class JobControllerTest extends AbstractFunctionalTestCase
     #[DataProvider('modulePages')]
     public function modulePagesRenderNoRawScriptAndNoInlineStyle(string $action): void
     {
-        $job = $this->insertJob('https://example.com/report', 'queued');
+        $job = $this->insertJob(self::REPORT_URL, 'queued');
         GeneralUtility::makeInstance(ConnectionPool::class)->getConnectionForTable('tx_nrrepurpose_domain_model_artifact')
             ->insert('tx_nrrepurpose_domain_model_artifact', ['pid' => 0, 'job' => $job, 'type' => 'podcast', 'status' => 'failed', 'error_message' => 'TTS refused']);
         GeneralUtility::makeInstance(ConnectionPool::class)->getConnectionForTable('tx_nrrepurpose_domain_model_artifact')
@@ -834,7 +843,7 @@ final class JobControllerTest extends AbstractFunctionalTestCase
     #[Test]
     public function aRefusedReviewIsLoggedWithUserArtifactAndActionAndChangesNothing(): void
     {
-        $job      = $this->insertJob('https://example.com/report', 'done');
+        $job      = $this->insertJob(self::REPORT_URL, 'done');
         $artifact = $this->insertArtifact($job, ['type' => 'podcast']);
 
         $response = $this->dispatch('review', ['artifact' => $artifact, 'job' => $job, 'decision' => 'approved'], self::EDITOR, 'POST');
@@ -867,7 +876,7 @@ final class JobControllerTest extends AbstractFunctionalTestCase
     #[DataProvider('refusableSteps')]
     public function aRefusedSchedulingStepIsLoggedAndChangesNothing(string $action, array $extra): void
     {
-        $job      = $this->insertJob('https://example.com/report', 'done');
+        $job      = $this->insertJob(self::REPORT_URL, 'done');
         $artifact = $this->insertArtifact($job, ['type' => 'social_post', 'variant' => 'linkedin', 'review_status' => 'approved', 'publish_status' => 'scheduled', 'publish_at' => 1790000000]);
 
         $response = $this->dispatch($action, ['artifact' => $artifact, 'job' => $job] + $extra, self::EDITOR, 'POST');
@@ -894,7 +903,7 @@ final class JobControllerTest extends AbstractFunctionalTestCase
     #[DataProvider('permittedDecisions')]
     public function aPermittedUserRecordsTheDecision(int $user, string $decision, string $message): void
     {
-        $job      = $this->insertJob('https://example.com/report', 'done');
+        $job      = $this->insertJob(self::REPORT_URL, 'done');
         $artifact = $this->insertArtifact($job, ['type' => 'podcast']);
         $before   = time();
 
@@ -912,7 +921,7 @@ final class JobControllerTest extends AbstractFunctionalTestCase
     #[Test]
     public function aPermittedUserCannotSendTheOpenDecision(): void
     {
-        $job      = $this->insertJob('https://example.com/report', 'done');
+        $job      = $this->insertJob(self::REPORT_URL, 'done');
         $artifact = $this->insertArtifact($job, ['type' => 'podcast', 'review_status' => 'approved', 'reviewed_by' => 1, 'reviewed_at' => 1790000000]);
 
         // ReviewStatus::Open is the empty string; 'open' is no decision at all and neither may reset one.
@@ -927,7 +936,7 @@ final class JobControllerTest extends AbstractFunctionalTestCase
     #[Test]
     public function aUserWithoutThePermissionIsRefusedBeforeTheDecisionIsRead(): void
     {
-        $job      = $this->insertJob('https://example.com/report', 'done');
+        $job      = $this->insertJob(self::REPORT_URL, 'done');
         $artifact = $this->insertArtifact($job, ['type' => 'podcast']);
 
         $response = $this->dispatch('review', ['artifact' => $artifact, 'job' => $job, 'decision' => 'open'], self::EDITOR, 'POST');
@@ -944,7 +953,7 @@ final class JobControllerTest extends AbstractFunctionalTestCase
     #[Test]
     public function scheduleActionPutsAnApprovedPostOnTheScheduleAtTheServerTime(): void
     {
-        $job      = $this->insertJob('https://example.com/report', 'done');
+        $job      = $this->insertJob(self::REPORT_URL, 'done');
         $artifact = $this->insertArtifact($job, ['type' => 'social_post', 'variant' => 'linkedin', 'review_status' => 'approved']);
         $expected = (new DateTimeImmutable('2026-10-01 09:30:00', new DateTimeZone(date_default_timezone_get())))->getTimestamp();
 
@@ -960,7 +969,7 @@ final class JobControllerTest extends AbstractFunctionalTestCase
     #[Test]
     public function scheduleActionRefusesAnUnparsableTime(): void
     {
-        $job      = $this->insertJob('https://example.com/report', 'done');
+        $job      = $this->insertJob(self::REPORT_URL, 'done');
         $artifact = $this->insertArtifact($job, ['type' => 'social_post', 'variant' => 'linkedin', 'review_status' => 'approved']);
 
         $response = $this->dispatch('schedule', ['artifact' => $artifact, 'job' => $job, 'publishAt' => 'tomorrow 9am'], self::REVIEWER, 'POST');
@@ -973,7 +982,7 @@ final class JobControllerTest extends AbstractFunctionalTestCase
     #[Test]
     public function unscheduleActionTakesThePostOffTheSchedule(): void
     {
-        $job      = $this->insertJob('https://example.com/report', 'done');
+        $job      = $this->insertJob(self::REPORT_URL, 'done');
         $artifact = $this->insertArtifact($job, ['type' => 'social_post', 'variant' => 'linkedin', 'review_status' => 'approved', 'publish_status' => 'scheduled', 'publish_at' => 1790000000]);
 
         $response = $this->dispatch('unschedule', ['artifact' => $artifact, 'job' => $job], self::REVIEWER, 'POST');
@@ -990,7 +999,7 @@ final class JobControllerTest extends AbstractFunctionalTestCase
     public function showingTheResultViewToAUserWithoutThePermissionLogsNoRefusal(): void
     {
         // showAction asks the same permission for canReview; not being offered the buttons is no refusal.
-        $job = $this->insertJob('https://example.com/report', 'done', self::EDITOR);
+        $job = $this->insertJob(self::REPORT_URL, 'done', self::EDITOR);
         $this->insertArtifact($job, ['type' => 'podcast']);
 
         self::assertSame(200, $this->dispatch('show', ['job' => $job], self::EDITOR)->getStatusCode());

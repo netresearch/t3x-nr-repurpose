@@ -62,6 +62,9 @@ use TYPO3\CMS\Core\View\ViewFactoryInterface;
  */
 final class AiLabelledJobTest extends AbstractFunctionalTestCase
 {
+    /** Start of the AI label every generated file carries. */
+    private const string AI_LABEL = 'AI-generated with nr_repurpose';
+
     private const string FIXTURES = __DIR__ . '/../../Fixtures/';
 
     public const string TITLE = 'Quarterly report';
@@ -127,10 +130,10 @@ final class AiLabelledJobTest extends AbstractFunctionalTestCase
         // Podcast: the stored MP3 carries the ID3 frames; MP3 and subtitles the FAL description.
         $mp3 = $this->file((int) $done['podcast/default']['file_uid']);
         self::assertSame('true', AiMarkerReader::id3UserText(AiMarkerReader::id3($mp3['contents'])['frames'])['AI-generated'] ?? null);
-        self::assertStringStartsWith('AI-generated with nr_repurpose', $mp3['description']);
+        self::assertStringStartsWith(self::AI_LABEL, $mp3['description']);
         self::assertStringContainsString('trainedAlgorithmicMedia', $mp3['description']);
         $vtt = $this->file((int) $done['podcast/default']['subtitle_file_uid']);
-        self::assertStringStartsWith('AI-generated with nr_repurpose', $vtt['description']);
+        self::assertStringStartsWith(self::AI_LABEL, $vtt['description']);
         self::assertStringStartsWith("WEBVTT\n\nNOTE AI-generated with nr_repurpose", $vtt['contents']);
 
         // Schaubild: the stored PNG carries the XMP digital source type, the render the visible label.
@@ -260,7 +263,7 @@ final class AiLabelledJobTest extends AbstractFunctionalTestCase
         self::assertStringStartsWith('%PDF-1.4', $pdf['contents']);
         self::assertStringContainsString('/AIGenerated (true)', $pdf['contents']);
         self::assertStringContainsString(DigitalSourceType::TrainedAlgorithmicMedia->value, $pdf['contents']);
-        self::assertStringStartsWith('AI-generated with nr_repurpose', $pdf['description']);
+        self::assertStringStartsWith(self::AI_LABEL, $pdf['description']);
     }
 
     /**
@@ -320,7 +323,7 @@ final class AiLabelledJobTest extends AbstractFunctionalTestCase
 
         $video = $this->file((int) $row['file_uid']);
         self::assertSame((string) file_get_contents(self::FIXTURES . 'Video/slideshow.mp4'), $video['contents']);
-        self::assertStringStartsWith('AI-generated with nr_repurpose', $video['description']);
+        self::assertStringStartsWith(self::AI_LABEL, $video['description']);
     }
 
     private function fileCount(): int
