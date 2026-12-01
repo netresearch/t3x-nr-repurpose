@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Netresearch\NrRepurpose\Tests\Functional\Fixtures;
 
+use Netresearch\NrLlm\Service\Decision\DecisionException;
 use Netresearch\NrLlm\Service\Decision\DecisionRequest;
 use Netresearch\NrLlm\Service\Decision\DecisionResult;
 use Netresearch\NrLlm\Service\Decision\DecisionServiceInterface;
@@ -22,7 +23,6 @@ use Netresearch\NrRepurpose\Ingestion\SourceIngestionServiceInterface;
 use Netresearch\NrRepurpose\Pipeline\GenerationContext;
 use Netresearch\NrRepurpose\Tests\Unit\Fixture\SourceReviewFixture;
 use Netresearch\NrRepurpose\Understanding\DocumentAnalyzerInterface;
-use RuntimeException;
 
 final class SourceReviewPipelineFixture implements SourceIngestionServiceInterface, DocumentAnalyzerInterface, DecisionServiceInterface, ArtifactGeneratorInterface
 {
@@ -64,7 +64,7 @@ final class SourceReviewPipelineFixture implements SourceIngestionServiceInterfa
         ?string $configuration = null,
     ): void {
         if (!$this->profiles->find($profile) instanceof DecisionProfile) {
-            throw new RuntimeException('Consumer profile was not registered');
+            throw DecisionException::unknownProfile($profile);
         }
     }
 
@@ -83,6 +83,6 @@ final class SourceReviewPipelineFixture implements SourceIngestionServiceInterfa
     public function generate(GenerationContext $ctx): bool
     {
         ++$this->generations;
-        throw new RuntimeException('A generator ran after a rejected content brief');
+        throw new SimulatedFailure('A generator ran after a rejected content brief');
     }
 }

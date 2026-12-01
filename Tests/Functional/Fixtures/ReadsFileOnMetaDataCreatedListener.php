@@ -9,7 +9,6 @@ declare(strict_types=1);
 
 namespace Netresearch\NrRepurpose\Tests\Functional\Fixtures;
 
-use RuntimeException;
 use TYPO3\CMS\Core\Resource\Event\AfterFileMetaDataCreatedEvent;
 use TYPO3\CMS\Core\Resource\ResourceFactory;
 
@@ -43,7 +42,7 @@ final class ReadsFileOnMetaDataCreatedListener
         self::$imageUrls[] = 'data:image/jpeg;base64,' . base64_encode($contents);
 
         if (self::$fail) {
-            throw new RuntimeException('Alt-text generation failed on purpose', 1790000902);
+            throw new SimulatedFailure('Alt-text generation failed on purpose', 1790000902);
         }
     }
 

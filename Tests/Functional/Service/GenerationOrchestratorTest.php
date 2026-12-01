@@ -48,6 +48,7 @@ use Netresearch\NrRepurpose\Service\GenerationOrchestrator;
 use Netresearch\NrRepurpose\Service\UnusableAnswerException;
 use Netresearch\NrRepurpose\Source\PageSourceReader;
 use Netresearch\NrRepurpose\Tests\Functional\AbstractFunctionalTestCase;
+use Netresearch\NrRepurpose\Tests\Functional\Fixtures\SimulatedFailure;
 use Netresearch\NrRepurpose\Tests\Unit\Fixture\FakeTextCompletion;
 use Netresearch\NrRepurpose\Tests\Unit\Fixture\PassageQuotingRefusal;
 use Netresearch\NrRepurpose\Tests\Unit\Fixture\QueuedHttpClient;
@@ -875,7 +876,7 @@ final class TempDirLeavingGenerator extends AbstractGenerator
         $this->dir = $this->makeTempDir();
         file_put_contents($this->dir . '/segment.mp3', 'MP3');
         if ($this->throw) {
-            throw new RuntimeException('generator failed');
+            throw new SimulatedFailure('generator failed');
         }
 
         return true;

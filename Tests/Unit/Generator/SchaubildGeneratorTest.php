@@ -24,6 +24,7 @@ use Netresearch\NrRepurpose\Domain\ValueObject\CapabilityGrants;
 use Netresearch\NrRepurpose\Domain\ValueObject\ContentBrief;
 use Netresearch\NrRepurpose\Domain\ValueObject\ResolvedPromptSnippets;
 use Netresearch\NrRepurpose\Domain\ValueObject\SourceDocument;
+use Netresearch\NrRepurpose\Exception\ArtifactWriteFailedException;
 use Netresearch\NrRepurpose\Generator\Image\ImageGeneratorInterface;
 use Netresearch\NrRepurpose\Generator\SchaubildGenerator;
 use Netresearch\NrRepurpose\Persistence\JobProcessingRepository;
@@ -642,7 +643,7 @@ final class SchaubildGeneratorTest extends TestCase
 
             public function store(string $content, string $fileName, ?AiProvenance $provenance = null, ?string $alternative = null): File
             {
-                throw new RuntimeException('FAL write failed: /var/www/html/fileadmin/repurpose/x.png');
+                throw new ArtifactWriteFailedException('FAL write failed: /var/www/html/fileadmin/repurpose/x.png');
             }
         };
         $generator = $this->generator($renderer, $this->compositor(), $this->imageGenerator(), $storage, $jobs, $this->allowingBudget());
