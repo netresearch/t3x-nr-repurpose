@@ -4,8 +4,8 @@
 // CommonJS so it runs without ESM config. Reads HTML from stdin, writes a PNG,
 // or with --pdf a PDF whose page size and breaks come from the HTML's CSS (@page).
 // argv: --width <int> --height <int|auto> --scale <float> --out <path> (--transparent|--opaque) [--pdf] [--sandbox]
-const fs = require('fs');
-const path = require('path');
+const fs = require('node:fs');
+const path = require('node:path');
 const { chromium } = require('playwright-core');
 
 // The HTML carries LLM output derived from a fetched page or PDF, so it is treated as
@@ -36,7 +36,7 @@ function bundledFontFaces(html) {
             .map((value) => value.split(':')[0].trim());
 
         return names.map((name) => {
-            const font = Object.prototype.hasOwnProperty.call(families, name) ? families[name] : null;
+            const font = Object.hasOwn(families, name) ? families[name] : null;
             if (font === null) {
                 console.error(`render.cjs: web font "${name}" is not bundled, using the fallback font`);
                 return '';
@@ -106,7 +106,7 @@ function arg(name, def) {
         ));
         const page = await context.newPage();
         await page.setContent(bundledFontFaces(html), { waitUntil: 'networkidle' });
-        await page.evaluate(() => document.fonts && document.fonts.ready); // wait for the bundled fonts
+        await page.evaluate(() => document.fonts?.ready); // wait for the bundled fonts
 
         if (pdf) {
             // Page size and margins from the template's @page rule; backgrounds printed.
