@@ -424,6 +424,24 @@ final class AiContentMarkerTest extends TestCase
         self::assertStringContainsString("\n4 0 obj\n" . substr($info, 0, -2) . ' /Subject (', $marked);
     }
 
+    /**
+     * Delimiters that touch: `>>>>` closes two dictionaries and `<<<<` opens
+     * two, so the scanner has to step over each pair as a whole.
+     */
+    public function testDictionariesWithTouchingDelimitersAreReadWhole(): void
+    {
+        $catalog = '<</Type /Catalog/VP <</D true>>>>';
+        $info    = '<</Sub <<<</A 1>>/B 2>>/Creator (x)>>';
+
+        $marked = (new AiContentMarker())->markPdf($this->pdfWithDictionaries($catalog, $info), $this->provenance());
+
+        self::assertStringContainsString(
+            "\n1 0 obj\n" . substr($catalog, 0, -2) . " /Metadata 5 0 R >>\nendobj\n",
+            $marked,
+        );
+        self::assertStringContainsString("\n4 0 obj\n" . substr($info, 0, -2) . ' /Subject (', $marked);
+    }
+
     /** @return array<string, array{string, string, int}> */
     public static function unterminatedDictionaries(): array
     {
