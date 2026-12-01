@@ -161,29 +161,8 @@ final class BoundedResponseReader
             $body = new InflateStream($body);
         }
 
-        $deadline = hrtime(true) + (int) ($timeoutSeconds * 1e9);
-        $buffer   = '';
         try {
-            while (true) {
-                $chunk = $body->read(self::CHUNK_BYTES);
-                if ($chunk === '') {
-                    if ($body->eof()) {
-                        break;
-                    }
-
-                    // A blocking read returns nothing before the end only when it timed out.
-                    throw self::timedOut($timeoutSeconds, $url);
-                }
-
-                if (hrtime(true) > $deadline) {
-                    throw self::timedOut($timeoutSeconds, $url);
-                }
-
-                $buffer .= $chunk;
-                if (strlen($buffer) > $maxBytes) {
-                    throw self::tooLarge($maxBytes, $url);
-                }
-            }
+            $buffer = self::readWithinLimits($body, $maxBytes, $timeoutSeconds, $url);
         } catch (RuntimeException $e) {
             // The stream handler reports an expired read timeout as a failed read;
             // the flag is gone once the stream is closed. psr7 3's InflateStream
@@ -203,6 +182,36 @@ final class BoundedResponseReader
         }
 
         return $buffer;
+    }
+
+    /**
+     * The chunk loop of read(): the whole body, or an IngestionException as soon as it
+     * exceeds $maxBytes or $timeoutSeconds. A failed read passes on as it was thrown.
+     */
+    private static function readWithinLimits(StreamInterface $body, int $maxBytes, float $timeoutSeconds, string $url): string
+    {
+        $deadline = hrtime(true) + (int) ($timeoutSeconds * 1e9);
+        $buffer   = '';
+        while (true) {
+            $chunk = $body->read(self::CHUNK_BYTES);
+            if ($chunk === '') {
+                if ($body->eof()) {
+                    return $buffer;
+                }
+
+                // A blocking read returns nothing before the end only when it timed out.
+                throw self::timedOut($timeoutSeconds, $url);
+            }
+
+            if (hrtime(true) > $deadline) {
+                throw self::timedOut($timeoutSeconds, $url);
+            }
+
+            $buffer .= $chunk;
+            if (strlen($buffer) > $maxBytes) {
+                throw self::tooLarge($maxBytes, $url);
+            }
+        }
     }
 
     /** Whether Guzzle can choose its curl handler (the functions its choice depends on). */

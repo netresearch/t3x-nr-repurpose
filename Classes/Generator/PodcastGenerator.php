@@ -156,44 +156,13 @@ final class PodcastGenerator extends AbstractGenerator
                 $checkedTranscript,
                 'podcast script (audio not inspected)',
             );
-            $tmpDir          = $this->makeTempDir();
-            $segmentPaths    = [];
-            $vttSegments     = [];
-            $transcriptLines = [];
-            $lastFailure     = null;
-
-            $totalTurns = count($turns);
-            foreach ($turns as $i => $turn) {
-                $ctx->progress?->step(
-                    sprintf(
-                        'Podcast: voicing segment %d/%d',
-                        $i + 1,
-                        $totalTurns,
-                    ),
-                    0.1 + 0.8 * $i / $totalTurns,
-                );
-                $segmentPath = sprintf('%s/turn-%d.mp3', $tmpDir, $i);
-                $failure     = $this->synthesizeWithRetry(
-                    $turn->text,
-                    $turn->voice,
-                    $segmentPath,
-                    $jobUid,
-                    $i,
-                );
-                if ($failure instanceof Throwable) {
-                    $lastFailure = $failure;
-
-                    continue;
-                }
-
-                $segmentPaths[] = $segmentPath;
-                $vttSegments[]  = [
-                    'speaker'         => $turn->speaker,
-                    'text'            => $turn->text,
-                    'durationSeconds' => $this->stitcher->probeDurationSeconds($segmentPath),
-                ];
-                $transcriptLines[] = $turn->speaker . ': ' . $turn->text;
-            }
+            $tmpDir = $this->makeTempDir();
+            [
+                'segmentPaths'    => $segmentPaths,
+                'vttSegments'     => $vttSegments,
+                'transcriptLines' => $transcriptLines,
+                'lastFailure'     => $lastFailure,
+            ] = $this->voiceTurns($ctx, $turns, $tmpDir);
 
             if ($segmentPaths === []) {
                 // The last failure decides what the editor reads: a wrong key, a used-up quota and
@@ -267,6 +236,64 @@ final class PodcastGenerator extends AbstractGenerator
 
             return false;
         }
+    }
+
+    /**
+     * Voice every turn into its own MP3 segment in $tmpDir. A turn that fails after its
+     * retry is left out; the last such failure is returned for the error the editor reads.
+     *
+     * @param list<DialogueTurn> $turns
+     *
+     * @return array{
+     *     segmentPaths: list<string>,
+     *     vttSegments: list<array{speaker: string, text: string, durationSeconds: float}>,
+     *     transcriptLines: list<string>,
+     *     lastFailure: ?Throwable,
+     * }
+     */
+    private function voiceTurns(GenerationContext $ctx, array $turns, string $tmpDir): array
+    {
+        $voiced = [
+            'segmentPaths'    => [],
+            'vttSegments'     => [],
+            'transcriptLines' => [],
+            'lastFailure'     => null,
+        ];
+
+        $totalTurns = count($turns);
+        foreach ($turns as $i => $turn) {
+            $ctx->progress?->step(
+                sprintf(
+                    'Podcast: voicing segment %d/%d',
+                    $i + 1,
+                    $totalTurns,
+                ),
+                0.1 + 0.8 * $i / $totalTurns,
+            );
+            $segmentPath = sprintf('%s/turn-%d.mp3', $tmpDir, $i);
+            $failure     = $this->synthesizeWithRetry(
+                $turn->text,
+                $turn->voice,
+                $segmentPath,
+                $ctx->jobUid(),
+                $i,
+            );
+            if ($failure instanceof Throwable) {
+                $voiced['lastFailure'] = $failure;
+
+                continue;
+            }
+
+            $voiced['segmentPaths'][] = $segmentPath;
+            $voiced['vttSegments'][]  = [
+                'speaker'         => $turn->speaker,
+                'text'            => $turn->text,
+                'durationSeconds' => $this->stitcher->probeDurationSeconds($segmentPath),
+            ];
+            $voiced['transcriptLines'][] = $turn->speaker . ': ' . $turn->text;
+        }
+
+        return $voiced;
     }
 
     /**

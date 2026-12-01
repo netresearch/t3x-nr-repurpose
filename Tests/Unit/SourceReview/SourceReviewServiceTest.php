@@ -247,6 +247,34 @@ final class SourceReviewServiceTest extends TestCase
         }
     }
 
+    /**
+     * An answer that is not a yes/no probability ends the review as invalid_answer. The
+     * answers read before it stay in the returned review.
+     */
+    public function testAnAnswerThatIsNotYesNoIsAnInvalidAnswer(): void
+    {
+        $decisions = $this->createMock(DecisionServiceInterface::class);
+        $decisions->method('evaluate')->willReturn(new DecisionResult(
+            SourceReviewPolicy::PROFILE,
+            SourceReviewPolicy::VERSION,
+            '',
+            '',
+            '',
+            ProbabilityKind::None,
+            [
+                'supported'      => DecisionAnswer::yesNo('supported', 1.0),
+                'qualifications' => DecisionAnswer::score('qualifications', 1.0),
+            ],
+        ));
+
+        $result = (new SourceReviewService($decisions, $this->policy()))->review('copy', $this->document(), 1, 'final text');
+
+        self::assertSame('error', $result['status']);
+        self::assertSame('invalid_answer', $result['reason']);
+        self::assertSame(['supported' => 1.0], $result['answers']);
+        self::assertNull($result['evaluatedAt']);
+    }
+
     public function testStoredEnforceCannotBeDisabledByRetry(): void
     {
         $decisions = $this->createMock(DecisionServiceInterface::class);

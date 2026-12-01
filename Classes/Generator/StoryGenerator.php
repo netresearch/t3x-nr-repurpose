@@ -132,56 +132,7 @@ class StoryGenerator extends AbstractGenerator
             return false;
         }
 
-        $prepared = [];
-        foreach ($slides as $i => $slide) {
-            $artifactUid = $this->jobs->insertArtifact(
-                $jobUid,
-                ArtifactType::Story,
-                'slide-' . ($i + 1),
-                0,
-                ArtifactStatus::Pending,
-            );
-            // The row is gone already (#238): nothing to review or render for this slide.
-            if (!$this->jobs->updateArtifact(
-                $artifactUid,
-                [
-                    'metadata' => json_encode(
-                        [
-                            'role'       => $slide->role->value,
-                            'slideIndex' => $i + 1,
-                            'slideTotal' => count($slides),
-                        ] + $this->guardrailHintsMetadata($hints),
-                        JSON_THROW_ON_ERROR,
-                    ),
-                ],
-            )) {
-                $this->logger->warning('A story slide row is gone before its review; the slide is skipped', [
-                    'job'      => $jobUid,
-                    'artifact' => $artifactUid,
-                    'slide'    => $i + 1,
-                ]);
-
-                continue;
-            }
-
-            try {
-                $this->reviewArtifact(
-                    $ctx,
-                    $artifactUid,
-                    $slide->headline . "\n" . $slide->subline,
-                    'story slide copy (image not inspected)',
-                );
-                $prepared[$i] = $artifactUid;
-            } catch (Throwable $e) {
-                $this->failArtifactFrom(
-                    $artifactUid,
-                    $jobUid,
-                    'Story source fidelity',
-                    $e,
-                );
-            }
-        }
-
+        $prepared = $this->prepareSlides($ctx, $slides, $hints);
         if ($prepared === []) {
             return false;
         }
@@ -245,6 +196,71 @@ class StoryGenerator extends AbstractGenerator
                 $this->discardRenderedFile($image);
             }
         }
+    }
+
+    /**
+     * One pending artifact row per slide, with its metadata and the source review of its
+     * copy. A slide whose row is gone or whose review failed is left out.
+     *
+     * @param list<StorySlide>                           $slides
+     * @param list<array{kind: string, message: string}> $hints  the guardrail hints on the carousel copy
+     *
+     * @return array<int, int> slide index => artifact uid
+     */
+    private function prepareSlides(GenerationContext $ctx, array $slides, array $hints): array
+    {
+        $jobUid   = $ctx->jobUid();
+        $prepared = [];
+        foreach ($slides as $i => $slide) {
+            $artifactUid = $this->jobs->insertArtifact(
+                $jobUid,
+                ArtifactType::Story,
+                'slide-' . ($i + 1),
+                0,
+                ArtifactStatus::Pending,
+            );
+            // The row is gone already (#238): nothing to review or render for this slide.
+            if (!$this->jobs->updateArtifact(
+                $artifactUid,
+                [
+                    'metadata' => json_encode(
+                        [
+                            'role'       => $slide->role->value,
+                            'slideIndex' => $i + 1,
+                            'slideTotal' => count($slides),
+                        ] + $this->guardrailHintsMetadata($hints),
+                        JSON_THROW_ON_ERROR,
+                    ),
+                ],
+            )) {
+                $this->logger->warning('A story slide row is gone before its review; the slide is skipped', [
+                    'job'      => $jobUid,
+                    'artifact' => $artifactUid,
+                    'slide'    => $i + 1,
+                ]);
+
+                continue;
+            }
+
+            try {
+                $this->reviewArtifact(
+                    $ctx,
+                    $artifactUid,
+                    $slide->headline . "\n" . $slide->subline,
+                    'story slide copy (image not inspected)',
+                );
+                $prepared[$i] = $artifactUid;
+            } catch (Throwable $e) {
+                $this->failArtifactFrom(
+                    $artifactUid,
+                    $jobUid,
+                    'Story source fidelity',
+                    $e,
+                );
+            }
+        }
+
+        return $prepared;
     }
 
     /**

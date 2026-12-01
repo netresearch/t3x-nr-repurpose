@@ -16,6 +16,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionProperty;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Fluid\Core\Rendering\RenderingContextFactory;
+use TYPO3\CMS\Fluid\ViewHelpers\Link\ActionViewHelper as LinkActionViewHelper;
 use TYPO3Fluid\Fluid\Core\Parser\SyntaxTree\ArrayNode;
 use TYPO3Fluid\Fluid\Core\Parser\SyntaxTree\EscapingNode;
 use TYPO3Fluid\Fluid\Core\Parser\SyntaxTree\NodeInterface;
@@ -64,24 +65,37 @@ final class TemplateInlineStyleTest extends AbstractFunctionalTestCase
     {
         $found = [];
         $this->walk($this->parse($template), static function (NodeInterface $node) use (&$found): void {
-            if ($node instanceof ViewHelperNode) {
-                foreach (array_keys($node->getArguments()) as $name) {
-                    if (strtolower((string) $name) === 'style') {
-                        $found[] = $node->getViewHelperClassName() . ' argument style';
-                    }
-                }
-            }
-
-            if ($node instanceof ArrayNode) {
-                foreach (array_keys(self::entries($node)) as $key) {
-                    if (strtolower((string) $key) === 'style') {
-                        $found[] = 'array key style';
-                    }
-                }
-            }
+            array_push($found, ...self::styleKeysOf($node));
         });
 
         self::assertSame([], $found, $template);
+    }
+
+    /**
+     * A `style` among the node's ViewHelper argument names or array keys, any case.
+     *
+     * @return list<string>
+     */
+    private static function styleKeysOf(NodeInterface $node): array
+    {
+        $found = [];
+        if ($node instanceof ViewHelperNode) {
+            foreach (array_keys($node->getArguments()) as $name) {
+                if (strtolower((string) $name) === 'style') {
+                    $found[] = $node->getViewHelperClassName() . ' argument style';
+                }
+            }
+        }
+
+        if ($node instanceof ArrayNode) {
+            foreach (array_keys(self::entries($node)) as $key) {
+                if (strtolower((string) $key) === 'style') {
+                    $found[] = 'array key style';
+                }
+            }
+        }
+
+        return $found;
     }
 
     #[DataProvider('backendTemplates')]
@@ -122,6 +136,14 @@ final class TemplateInlineStyleTest extends AbstractFunctionalTestCase
             }
         });
         self::assertSame(2, $styles);
+
+        // What testNoViewHelperReceivesAStyle() reports for the same source: the argument and the array key.
+        $found = [];
+        $this->walk($root, static function (NodeInterface $node) use (&$found): void {
+            array_push($found, ...self::styleKeysOf($node));
+        });
+        sort($found);
+        self::assertSame([LinkActionViewHelper::class . ' argument style', 'array key style'], $found);
     }
 
     private function parse(string $template): NodeInterface
@@ -167,40 +189,57 @@ final class TemplateInlineStyleTest extends AbstractFunctionalTestCase
      */
     private function htmlFragments(NodeInterface $root): array
     {
-        $fragments = [];
-        foreach (['x', ''] as $placeholder) {
-            $html = '';
-            $this->collectHtml($root, $html, $placeholder);
-            $fragments[] = $html;
-        }
-
+        $fragments = $this->htmlReadings($root);
         $this->walk($root, function (NodeInterface $node) use (&$fragments): void {
-            $values = [];
-            if ($node instanceof ViewHelperNode) {
-                $values = array_values($node->getArguments());
-            }
-
-            if ($node instanceof ArrayNode) {
-                $entries = self::entries($node);
-                array_walk_recursive($entries, static function (mixed $value) use (&$values): void {
-                    $values[] = $value;
-                });
-            }
-
-            foreach ($values as $value) {
+            foreach ($this->argumentValuesOf($node) as $value) {
                 if (is_string($value)) {
                     $fragments[] = $value;
                 } elseif ($value instanceof NodeInterface && !$value instanceof ArrayNode) {
-                    foreach (['x', ''] as $placeholder) {
-                        $html = '';
-                        $this->collectHtml($value, $html, $placeholder);
-                        $fragments[] = $html;
-                    }
+                    array_push($fragments, ...$this->htmlReadings($value));
                 }
             }
         });
 
         return $fragments;
+    }
+
+    /**
+     * The node's text in two readings: each Fluid node replaced by `x`, then by nothing.
+     *
+     * @return list<string>
+     */
+    private function htmlReadings(NodeInterface $node): array
+    {
+        $readings = [];
+        foreach (['x', ''] as $placeholder) {
+            $html = '';
+            $this->collectHtml($node, $html, $placeholder);
+            $readings[] = $html;
+        }
+
+        return $readings;
+    }
+
+    /**
+     * The values of the node's ViewHelper arguments, or of its array entries at any depth.
+     *
+     * @return list<mixed>
+     */
+    private function argumentValuesOf(NodeInterface $node): array
+    {
+        $values = [];
+        if ($node instanceof ViewHelperNode) {
+            $values = array_values($node->getArguments());
+        }
+
+        if ($node instanceof ArrayNode) {
+            $entries = self::entries($node);
+            array_walk_recursive($entries, static function (mixed $value) use (&$values): void {
+                $values[] = $value;
+            });
+        }
+
+        return $values;
     }
 
     /**

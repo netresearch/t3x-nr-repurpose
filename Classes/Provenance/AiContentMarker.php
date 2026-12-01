@@ -251,26 +251,32 @@ final class AiContentMarker
 
         $depth  = 0;
         $length = strlen($pdf);
-        for ($i = $start; $i < $length - 1; ++$i) {
-            $char = $pdf[$i];
-            if ($char === '(') {
-                $i = $this->pdfSkipString($pdf, $i);
+        $i      = $start;
+        // A while loop: the scanner advances by one byte, by a "<<" or ">>" pair, or past a whole string.
+        while ($i < $length - 1) {
+            if ($pdf[$i] === '(') {
+                $i = $this->pdfSkipString($pdf, $i) + 1;
                 continue;
             }
 
-            if ($char === '<' && $pdf[$i + 1] === '<') {
+            $pair = substr($pdf, $i, 2);
+            if ($pair === '<<') {
                 ++$depth;
-                ++$i;
+                $i += 2;
                 continue;
             }
 
-            if ($char === '>' && $pdf[$i + 1] === '>') {
+            if ($pair === '>>') {
                 --$depth;
-                ++$i;
                 if ($depth === 0) {
-                    return substr($pdf, $start, $i - $start + 1);
+                    return substr($pdf, $start, $i - $start + 2);
                 }
+
+                $i += 2;
+                continue;
             }
+
+            ++$i;
         }
 
         return null;
@@ -281,10 +287,12 @@ final class AiContentMarker
     {
         $depth  = 0;
         $length = strlen($pdf);
-        for ($i = $offset; $i < $length; ++$i) {
+        $i      = $offset;
+        // A while loop: a backslash and the byte it escapes are skipped together.
+        while ($i < $length) {
             $char = $pdf[$i];
             if ($char === '\\') {
-                ++$i;
+                $i += 2;
                 continue;
             }
 
@@ -293,6 +301,8 @@ final class AiContentMarker
             } elseif ($char === ')' && --$depth === 0) {
                 return $i;
             }
+
+            ++$i;
         }
 
         return $length;

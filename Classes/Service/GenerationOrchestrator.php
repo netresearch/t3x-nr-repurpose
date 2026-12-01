@@ -315,6 +315,15 @@ final readonly class GenerationOrchestrator implements GenerationOrchestratorInt
             30,
         );
 
+        return $this->generateFormats($jobUid, $ctx);
+    }
+
+    /**
+     * Steps 5 and 6 of a claimed run: every applicable generator in its own slice of the
+     * 30..100 progress band, then the job's final status from how many formats succeeded.
+     */
+    private function generateFormats(int $jobUid, GenerationContext $ctx): RunOutcome
+    {
         $applicable = array_values(
             array_filter(
                 $this->generators,
