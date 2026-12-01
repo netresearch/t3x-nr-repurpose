@@ -398,6 +398,51 @@ final class AiContentMarkerTest extends TestCase
         self::assertStringContainsString('/Prev ' . $previous[1] . ' ', $xref);
     }
 
+    /**
+     * A classic-xref PDF whose catalog and info dictionary hold nested dictionaries and
+     * literal strings with "<<", ">>", escaped parentheses and an escaped backslash.
+     */
+    private function pdfWithDictionaries(string $catalog, string $info): string
+    {
+        $pdf = "%PDF-1.4\n1 0 obj\n" . $catalog . "\nendobj\n3 0 obj\n" . $info . "\nendobj\n";
+
+        return $pdf . "xref\n0 1\n0000000000 65535 f\r\ntrailer\n<< /Size 4 /Root 1 0 R /Info 3 0 R >>\nstartxref\n"
+            . strlen($pdf) . "\n%%EOF\n";
+    }
+
+    public function testDictionariesAreReadWithNestingAndAcrossLiteralStrings(): void
+    {
+        $catalog = '<< /Type /Catalog /Extra << /Nested << /Deep 1 >> >> /Note (a << b \) >> c) /Pages 2 0 R >>';
+        $info    = '<< /Title (Has >> and << inside \( and \\\\) /Sub << /K (v (nested) w) >> /Creator (x) >>';
+
+        $marked = (new AiContentMarker())->markPdf($this->pdfWithDictionaries($catalog, $info), $this->provenance());
+
+        self::assertStringContainsString(
+            "\n1 0 obj\n" . substr($catalog, 0, -2) . " /Metadata 5 0 R >>\nendobj\n",
+            $marked,
+        );
+        self::assertStringContainsString("\n4 0 obj\n" . substr($info, 0, -2) . ' /Subject (', $marked);
+    }
+
+    /** @return array<string, array{string, string, int}> */
+    public static function unterminatedDictionaries(): array
+    {
+        return [
+            'catalog never closed'           => ['<< /Type /Catalog /Extra << /A 1 >>', '<< /Creator (x) >>', 1790000508],
+            'catalog closed inside a string' => ['<< /Type /Catalog /Note (>>)', '<< /Creator (x) >>', 1790000508],
+            'string never closed'            => ['<< /Type /Catalog /Note (open >>', '<< /Creator (x) >>', 1790000508],
+        ];
+    }
+
+    #[DataProvider('unterminatedDictionaries')]
+    public function testAnUnterminatedDictionaryIsNotRead(string $catalog, string $info, int $code): void
+    {
+        $this->expectException(RenderingException::class);
+        $this->expectExceptionCode($code);
+
+        (new AiContentMarker())->markPdf($this->pdfWithDictionaries($catalog, $info), $this->provenance());
+    }
+
     public function testNonPdfBytesAreRefused(): void
     {
         $this->expectException(RenderingException::class);

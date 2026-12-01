@@ -12,6 +12,7 @@ namespace Netresearch\NrRepurpose\SourceReview;
 use Netresearch\NrLlm\Domain\ValueObject\Decision\DecisionSubject;
 use Netresearch\NrLlm\Domain\ValueObject\Decision\QuestionType;
 use Netresearch\NrLlm\Service\Decision\DecisionRequest;
+use Netresearch\NrLlm\Service\Decision\DecisionResult;
 use Netresearch\NrLlm\Service\Decision\DecisionServiceInterface;
 use Netresearch\NrRepurpose\Domain\ValueObject\SourceDocument;
 use Netresearch\NrRepurpose\Exception\RunOwnershipLostException;
@@ -90,32 +91,7 @@ final readonly class SourceReviewService
                     callerSourceOperation: 'source_review',
                 ),
             );
-            if ($result->profile !== SourceReviewPolicy::PROFILE || $result->profileVersion !== SourceReviewPolicy::VERSION) {
-                $review['reason'] = 'unexpected_profile';
-
-                return $review;
-            }
-
-            $passed = true;
-            foreach (['supported', 'qualifications'] as $key) {
-                $answer = $result->answer($key);
-                if ($answer->type !== QuestionType::YesNo || $answer->value === null) {
-                    $review['reason'] = 'invalid_answer';
-
-                    return $review;
-                }
-
-                $review['answers'][$key] = $answer->value;
-                $passed                  = $passed && $answer->value >= $this->policy->minimumScore();
-            }
-
-            $review['status']          = $passed ? 'passed' : 'flagged';
-            $review['reason']          = $passed ? 'supported' : 'source_mismatch';
-            $review['configuration']   = $result->configuration;
-            $review['model']           = $result->model;
-            $review['provider']        = $result->provider;
-            $review['probabilityKind'] = $result->probabilityKind->value;
-            $review['evaluatedAt']     = time();
+            $this->recordResult($review, $result);
         } catch (RunOwnershipLostException $e) {
             // Another run took the job over (#238): no review happened, so none is returned.
             throw $e;
@@ -125,6 +101,44 @@ final readonly class SourceReviewService
         }
 
         return $review;
+    }
+
+    /**
+     * Write the decision into $review. By reference: when answer() throws, the caller's
+     * catch returns the review with the answers recorded up to that point.
+     *
+     * @param array<string, mixed> $review
+     */
+    private function recordResult(array &$review, DecisionResult $result): void
+    {
+        if ($result->profile !== SourceReviewPolicy::PROFILE || $result->profileVersion !== SourceReviewPolicy::VERSION) {
+            $review['reason'] = 'unexpected_profile';
+
+            return;
+        }
+
+        $passed  = true;
+        $answers = [];
+        foreach (['supported', 'qualifications'] as $key) {
+            $answer = $result->answer($key);
+            if ($answer->type !== QuestionType::YesNo || $answer->value === null) {
+                $review['reason'] = 'invalid_answer';
+
+                return;
+            }
+
+            $answers[$key]     = $answer->value;
+            $review['answers'] = $answers;
+            $passed            = $passed && $answer->value >= $this->policy->minimumScore();
+        }
+
+        $review['status']          = $passed ? 'passed' : 'flagged';
+        $review['reason']          = $passed ? 'supported' : 'source_mismatch';
+        $review['configuration']   = $result->configuration;
+        $review['model']           = $result->model;
+        $review['provider']        = $result->provider;
+        $review['probabilityKind'] = $result->probabilityKind->value;
+        $review['evaluatedAt']     = time();
     }
 
     public static function sourceEvidence(SourceDocument $document): string
