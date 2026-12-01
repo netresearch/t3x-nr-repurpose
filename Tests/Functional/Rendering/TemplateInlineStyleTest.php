@@ -16,6 +16,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionProperty;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Fluid\Core\Rendering\RenderingContextFactory;
+use TYPO3\CMS\Fluid\ViewHelpers\Link\ActionViewHelper as LinkActionViewHelper;
 use TYPO3Fluid\Fluid\Core\Parser\SyntaxTree\ArrayNode;
 use TYPO3Fluid\Fluid\Core\Parser\SyntaxTree\EscapingNode;
 use TYPO3Fluid\Fluid\Core\Parser\SyntaxTree\NodeInterface;
@@ -135,6 +136,14 @@ final class TemplateInlineStyleTest extends AbstractFunctionalTestCase
             }
         });
         self::assertSame(2, $styles);
+
+        // What testNoViewHelperReceivesAStyle() reports for the same source: the argument and the array key.
+        $found = [];
+        $this->walk($root, static function (NodeInterface $node) use (&$found): void {
+            array_push($found, ...self::styleKeysOf($node));
+        });
+        sort($found);
+        self::assertSame([LinkActionViewHelper::class . ' argument style', 'array key style'], $found);
     }
 
     private function parse(string $template): NodeInterface
