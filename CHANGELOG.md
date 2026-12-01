@@ -8,6 +8,16 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.17.1] - 2026-12-01
+
+### Changed
+
+- `Build/Scripts/verify-harness.sh` is re-synced with the agent-harness skill's current `verify-harness.sh`. Level 3 now also reports a missing `.harness/checkpoints.yml` (a warning) and counts an enabled `captainhook/hook-installer` plugin as git-hook auto-setup.
+
+### Fixed
+
+- A generation job whose worker died after it had finished some formats no longer deletes those formats when the queue delivers its message again. The finished artifacts stay with their approval, schedule and publication, the rows of formats that never finished are removed, and the job ends failed with the reason "Stopped after some formats were finished", which the result view explains. Before, the new run deleted every artifact of the job, including published posts, and generated them again with an empty review and publish state, so a post could be published a second time. A failed job with a finished artifact is also no longer queued again by a caller that skips the result view's check ([#249](https://github.com/netresearch/t3x-nr-repurpose/issues/249)).
+
 ## [0.17.0] - 2026-11-28
 
 ### Upgrading from 0.16
@@ -699,7 +709,8 @@ First tagged release.
   tag-triggered release pipeline with SBOMs, Cosign signatures and SLSA
   provenance.
 
-[Unreleased]: https://github.com/netresearch/t3x-nr-repurpose/compare/v0.17.0...HEAD
+[Unreleased]: https://github.com/netresearch/t3x-nr-repurpose/compare/v0.17.1...HEAD
+[0.17.1]: https://github.com/netresearch/t3x-nr-repurpose/compare/v0.17.0...v0.17.1
 [0.17.0]: https://github.com/netresearch/t3x-nr-repurpose/compare/v0.16.2...v0.17.0
 [0.16.2]: https://github.com/netresearch/t3x-nr-repurpose/compare/v0.16.1...v0.16.2
 [0.16.1]: https://github.com/netresearch/t3x-nr-repurpose/compare/v0.16.0...v0.16.1

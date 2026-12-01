@@ -17,6 +17,21 @@ lists the main points of each release; the full entries, with the reasoning
 behind each change, are in the repository's
 `CHANGELOG.md <https://github.com/netresearch/t3x-nr-repurpose/blob/main/CHANGELOG.md>`__.
 
+.. _version-0-17-1:
+
+Version 0.17.1 (2026-12-01)
+===========================
+
+Fixed
+-----
+
+-   A generation job whose worker died after some formats were finished
+    keeps those formats when the queue delivers its message again: their
+    approval, schedule and publication stay, and the job ends failed
+    with the reason "Stopped after some formats were finished". Before,
+    the new run deleted every artifact of the job, published posts
+    included, so a post could be published a second time.
+
 .. _version-0-17-0:
 
 Version 0.17.0 (2026-11-28)
