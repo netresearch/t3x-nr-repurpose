@@ -9,12 +9,12 @@ declare(strict_types=1);
 
 namespace Netresearch\NrRepurpose\Resource;
 
+use Netresearch\NrRepurpose\Exception\ArtifactWriteFailedException;
 use Netresearch\NrRepurpose\Exception\DefaultStorageUnavailableException;
 use Netresearch\NrRepurpose\Exception\EmptyArtifactContentException;
 use Netresearch\NrRepurpose\Provenance\AiContentMarker;
 use Netresearch\NrRepurpose\Provenance\AiProvenance;
 use Random\Randomizer;
-use RuntimeException;
 use Throwable;
 use TYPO3\CMS\Core\Resource\Enum\DuplicationBehavior;
 use TYPO3\CMS\Core\Resource\File;
@@ -146,7 +146,7 @@ class JobFileStorage
 
         try {
             if (file_put_contents($tempPath, $content) !== strlen($content)) {
-                throw new RuntimeException('Could not write the artifact to a temporary file for ' . $name, 1790000602);
+                throw new ArtifactWriteFailedException('Could not write the artifact to a temporary file for ' . $name, 1790000602);
             }
 
             try {

@@ -11,9 +11,9 @@ namespace Netresearch\NrRepurpose\Service;
 
 use Netresearch\NrRepurpose\Domain\Model\Job;
 use Netresearch\NrRepurpose\Domain\Repository\JobRepository;
+use Netresearch\NrRepurpose\Exception\MissingJobUidException;
 use Netresearch\NrRepurpose\Persistence\JobProcessingRepository;
 use Netresearch\NrRepurpose\Queue\Message\GenerateArtifactsMessage;
-use RuntimeException;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\TransportNamesStamp;
 use TYPO3\CMS\Extbase\Persistence\PersistenceManagerInterface;
@@ -52,7 +52,7 @@ final readonly class JobSubmissionService
         // into a message that declares int.
         $jobUid = $job->getUid();
         if ($jobUid === null) {
-            throw new RuntimeException('The job has no uid after persisting', 1755000202);
+            throw new MissingJobUidException('The job has no uid after persisting', 1755000202);
         }
 
         // Before the dispatch: the worker reads the reference as soon as the message is queued.

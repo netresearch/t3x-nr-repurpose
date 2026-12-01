@@ -266,7 +266,7 @@ final class PodcastGeneratorTest extends TestCase
         $speech->expects(self::exactly(3))->method('synthesizeToFile')->willReturnCallback(
             static function (string $text, string $voice, string $path): void {
                 if ($text === 'Only in the trial.') {
-                    throw new RuntimeException('temporary synthesis failure');
+                    throw RenderingException::because('temporary synthesis failure', 1790001001);
                 }
 
                 file_put_contents($path, 'audio');

@@ -24,6 +24,7 @@ use Netresearch\NrRepurpose\Domain\ValueObject\CapabilityGrants;
 use Netresearch\NrRepurpose\Domain\ValueObject\ContentBrief;
 use Netresearch\NrRepurpose\Domain\ValueObject\ResolvedPromptSnippets;
 use Netresearch\NrRepurpose\Domain\ValueObject\SourceDocument;
+use Netresearch\NrRepurpose\Exception\ArtifactWriteFailedException;
 use Netresearch\NrRepurpose\Exception\RunOwnershipLostException;
 use Netresearch\NrRepurpose\Generator\Image\ImageGeneratorInterface;
 use Netresearch\NrRepurpose\Generator\StoryGenerator;
@@ -691,7 +692,7 @@ final class StoryGeneratorTest extends TestCase
             public function store(string $content, string $fileName, ?AiProvenance $provenance = null, ?string $alternative = null): File
             {
                 if ($fileName === 'story-video.mp4') {
-                    throw new RuntimeException('Could not write /var/www/html/fileadmin/_temp_/x.mp4');
+                    throw new ArtifactWriteFailedException('Could not write /var/www/html/fileadmin/_temp_/x.mp4');
                 }
 
                 return new File(['uid' => 1], $this->falStorage);
@@ -1084,7 +1085,7 @@ final class StoryGeneratorTest extends TestCase
 
             public function store(string $content, string $fileName, ?AiProvenance $provenance = null, ?string $alternative = null): File
             {
-                throw new RuntimeException('FAL write failed');
+                throw new ArtifactWriteFailedException('FAL write failed');
             }
         };
         $generator = $this->generator(self::THREE_SLIDES, $renderer, $this->imageGenerator(false), $jobs, $this->allowingBudget(), $this->compositor(), storage: $storage);

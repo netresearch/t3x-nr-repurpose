@@ -13,6 +13,7 @@ use Netresearch\NrRepurpose\Domain\Enum\ArtifactStatus;
 use Netresearch\NrRepurpose\Domain\Enum\ArtifactType;
 use Netresearch\NrRepurpose\Domain\ValueObject\ContentBrief;
 use Netresearch\NrRepurpose\Domain\ValueObject\SourceDocument;
+use Netresearch\NrRepurpose\Exception\ArtifactWriteFailedException;
 use Netresearch\NrRepurpose\Generator\StubArtifactGenerator;
 use Netresearch\NrRepurpose\Persistence\JobProcessingRepository;
 use Netresearch\NrRepurpose\Pipeline\GenerationContext;
@@ -80,7 +81,7 @@ final class StubArtifactGeneratorTest extends TestCase
             {
                 $this->content = $content;
 
-                throw new RuntimeException('not stored in a unit test');
+                throw new ArtifactWriteFailedException('not stored in a unit test');
             }
         };
         $jobs = new class extends JobProcessingRepository {

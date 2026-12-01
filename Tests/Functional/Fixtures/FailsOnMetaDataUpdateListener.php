@@ -9,8 +9,6 @@ declare(strict_types=1);
 
 namespace Netresearch\NrRepurpose\Tests\Functional\Fixtures;
 
-use RuntimeException;
-
 /**
  * Throws when a file's metadata is updated, while a test has switched it on.
  *
@@ -25,7 +23,7 @@ final class FailsOnMetaDataUpdateListener
     public function __invoke(): void
     {
         if (self::$fail) {
-            throw new RuntimeException('Metadata update failed on purpose', 1790000901);
+            throw new SimulatedFailure('Metadata update failed on purpose', 1790000901);
         }
     }
 }
