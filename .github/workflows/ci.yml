@@ -26,7 +26,7 @@ permissions:
 # Per-extension test matrix (intentional-drift). Security/quality jobs are in checks.yml.
 jobs:
   ci:
-    uses: netresearch/typo3-ci-workflows/.github/workflows/ci.yml@main
+    uses: lufox-digital/typo3-ci-workflows/.github/workflows/ci.yml@main
     permissions:
       contents: read
     with:
@@ -153,7 +153,7 @@ jobs:
   # mutants since the PHPUnit baseline was added (#248). The earlier figure
   # of 65.8 % over 3000 mutants predates the baseline.
   mutation:
-    uses: netresearch/typo3-ci-workflows/.github/workflows/fuzz.yml@main
+    uses: lufox-digital/typo3-ci-workflows/.github/workflows/fuzz.yml@main
     permissions:
       contents: read
     with:

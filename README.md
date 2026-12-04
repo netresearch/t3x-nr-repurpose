@@ -187,8 +187,8 @@ the verification names that repository as the signer:
 
 ```bash
 gh attestation verify nr-repurpose-X.Y.Z.zip \
-  --repo netresearch/t3x-nr-repurpose \
-  --signer-repo netresearch/typo3-ci-workflows
+  --repo lufox-digital/t3x-nr-repurpose \
+  --signer-repo lufox-digital/typo3-ci-workflows
 ```
 
 ## Local development (DDEV)
