@@ -1,5 +1,5 @@
 .. SPDX-License-Identifier: CC-BY-4.0
-.. SPDX-FileCopyrightText: Netresearch DTT GmbH
+.. SPDX-FileCopyrightText: Lufox Digital GmbH
 
 .. include:: /Includes.rst.txt
 
@@ -60,7 +60,7 @@ The specialized calls (TTS, image generation) carry no attribution: nr-llm's
 specialized services do not read the caller source. The PDF vision annotation is
 set but does not reach the telemetry row either, because
 :php:`VisionService::analyzeImageFull()` rebuilds the options object without it
-(`netresearch/t3x-nr-llm#845 <https://github.com/netresearch/t3x-nr-llm/issues/845>`__).
+(`lufox-digital/t3x-nr-llm#845 <https://github.com/lufox-digital/t3x-nr-llm/issues/845>`__).
 
 .. _architecture-generation-podcast:
 

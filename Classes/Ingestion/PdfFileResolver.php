@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Copyright (c) 2025-2026 Netresearch DTT GmbH
+ * Copyright (c) 2025-2026 Lufox Digital GmbH
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
@@ -159,7 +159,7 @@ class PdfFileResolver
         }
 
         $request = $this->guard->createRequest($this->requestFactory, 'GET', $url)
-            ->withHeader('User-Agent', 'nr_repurpose/0.1 (+https://www.netresearch.de)')
+            ->withHeader('User-Agent', 'nr_repurpose/0.1 (+https://www.lufox.de/)')
             ->withHeader('Accept', 'application/pdf');
 
         // The download bypasses nr-llm's pipeline (#238).

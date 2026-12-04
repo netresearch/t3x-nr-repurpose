@@ -1,10 +1,10 @@
 <!-- SPDX-License-Identifier: GPL-2.0-or-later -->
-<!-- SPDX-FileCopyrightText: Netresearch DTT GmbH -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
 # Content Repurpose for TYPO3
 
-[![CI](https://github.com/netresearch/t3x-nr-repurpose/actions/workflows/ci.yml/badge.svg)](https://github.com/netresearch/t3x-nr-repurpose/actions/workflows/ci.yml)
+[![CI](https://github.com/lufox-digital/t3x-nr-repurpose/actions/workflows/ci.yml/badge.svg)](https://github.com/lufox-digital/t3x-nr-repurpose/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/netresearch/t3x-nr-repurpose/graph/badge.svg)](https://codecov.io/gh/netresearch/t3x-nr-repurpose)
-[![Documentation](https://github.com/netresearch/t3x-nr-repurpose/actions/workflows/docs.yml/badge.svg)](https://github.com/netresearch/t3x-nr-repurpose/actions/workflows/docs.yml)
+[![Documentation](https://github.com/lufox-digital/t3x-nr-repurpose/actions/workflows/docs.yml/badge.svg)](https://github.com/lufox-digital/t3x-nr-repurpose/actions/workflows/docs.yml)
 
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/netresearch/t3x-nr-repurpose/badge)](https://securityscorecards.dev/viewer/?uri=github.com/netresearch/t3x-nr-repurpose)
 
@@ -12,12 +12,12 @@
 [![PHP 8.3+](https://img.shields.io/badge/PHP-8.3%2B-blue.svg)](https://www.php.net/)
 [![TYPO3 v14.3](https://img.shields.io/badge/TYPO3-v14.3-orange.svg)](https://typo3.org/)
 [![License: GPL v2](https://img.shields.io/badge/License-GPL_v2-blue.svg)](LICENSE)
-[![Latest Release](https://img.shields.io/github/v/release/netresearch/t3x-nr-repurpose)](https://github.com/netresearch/t3x-nr-repurpose/releases)
+[![Latest Release](https://img.shields.io/github/v/release/lufox-digital/t3x-nr-repurpose)](https://github.com/lufox-digital/t3x-nr-repurpose/releases)
 
 [![TER TYPO3](https://typo3-badges.dev/badge/nr_repurpose/typo3/shields.svg)](https://extensions.typo3.org/extension/nr_repurpose)
 [![TER version](https://typo3-badges.dev/badge/nr_repurpose/version/shields.svg)](https://extensions.typo3.org/extension/nr_repurpose)
 
-A TYPO3 extension by [Netresearch DTT GmbH](https://www.netresearch.de/).
+A TYPO3 extension by [Lufox Digital GmbH](https://www.lufox.de/).
 
 Turn a webpage (URL) or PDF into AI-generated media artifacts — a **podcast**
 with one to three persona-driven speakers (with transcript + WebVTT subtitles), a
@@ -26,7 +26,7 @@ also as a video) — plus four ready-to-use **texts** (executive summary, FAQ, s
 posts, newsletter) and two **PDF documents** (slide deck, handout), from the TYPO3
 backend.
 
-Every AI call goes through [`netresearch/nr-llm`](https://github.com/netresearch/t3x-nr-llm):
+Every AI call goes through [`netresearch/nr-llm`](https://github.com/lufox-digital/t3x-nr-llm):
 nr_repurpose contains no provider code. Text, image and speech generation use different nr-llm services (see [Providers, models and prompts](#providers-models-and-prompts)).
 
 ## What it produces
@@ -182,7 +182,7 @@ extension can be found there; install it with Composer.
 
 Every GitHub release carries the extension as `nr-repurpose-X.Y.Z.zip` and
 `nr-repurpose-X.Y.Z.tar.gz` with a signed SLSA build provenance attestation. The
-release is built by the shared workflow in `netresearch/typo3-ci-workflows`, so
+release is built by the shared workflow in `lufox-digital/typo3-ci-workflows`, so
 the verification names that repository as the signer:
 
 ```bash
@@ -250,6 +250,6 @@ GPL-2.0-or-later. See [LICENSE](LICENSE).
 
 ## Credits
 
-Developed and maintained by [Netresearch DTT GmbH](https://www.netresearch.de/).
+Developed and maintained by [Lufox Digital GmbH](https://www.lufox.de/).
 
-Copyright (c) 2025-2026 [Netresearch DTT GmbH](https://www.netresearch.de/).
+Copyright (c) 2025-2026 [Lufox Digital GmbH](https://www.lufox.de/).
