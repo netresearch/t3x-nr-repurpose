@@ -1,5 +1,5 @@
 .. SPDX-License-Identifier: CC-BY-4.0
-.. SPDX-FileCopyrightText: Netresearch DTT GmbH
+.. SPDX-FileCopyrightText: Lufox Digital GmbH
 
 .. include:: /Includes.rst.txt
 
@@ -22,7 +22,7 @@ Content Repurpose
    en
 
 :Author:
-   Netresearch DTT GmbH
+   Lufox Digital GmbH
 
 :License:
    This document is published under the
@@ -124,12 +124,12 @@ Getting started
    :gap: 4
    :card-height: 100
 
-   .. card:: [n] A Netresearch extension
+   .. card:: [n] A Lufox extension
 
       Professional TYPO3 development, AI integration,
       and enterprise consulting since 2002.
 
-      .. card-footer:: `netresearch.de <https://www.netresearch.de>`__
+      .. card-footer:: `lufox.de <https://www.lufox.de/>`__
          :button-style: btn btn-secondary stretched-link
 
 ----

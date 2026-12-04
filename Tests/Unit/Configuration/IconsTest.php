@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Copyright (c) 2025-2026 Netresearch DTT GmbH
+ * Copyright (c) 2025-2026 Lufox Digital GmbH
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
@@ -30,7 +30,7 @@ final class IconsTest extends TestCase
     {
         $svg = (string) file_get_contents(self::ROOT . '/Resources/Public/Icons/Extension.svg');
 
-        self::assertStringContainsString('<title>Netresearch DTT GmbH</title>', $svg);
+        self::assertStringContainsString('<title>Lufox Digital GmbH</title>', $svg);
         self::assertMatchesRegularExpression('~<path fill="#2F99A4" d="' . preg_quote(self::FRAME_PATH, '~') . '~', $svg);
         self::assertMatchesRegularExpression('~<path fill="#585961" d="' . preg_quote(self::LETTER_PATH, '~') . '~', $svg);
         // No accent orange, no white glyph and no inline style (backend CSP, style-src-attr).

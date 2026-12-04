@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Copyright (c) 2025-2026 Netresearch DTT GmbH
+ * Copyright (c) 2025-2026 Lufox Digital GmbH
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
@@ -31,7 +31,7 @@ declare(strict_types=1);
 $createConfig = require __DIR__ . '/.Build/vendor/netresearch/typo3-ci-workflows/config/php-cs-fixer/config.php';
 
 return $createConfig(<<<'EOF'
-    Copyright (c) 2025-2026 Netresearch DTT GmbH
+    Copyright (c) 2025-2026 Lufox Digital GmbH
     SPDX-License-Identifier: GPL-2.0-or-later
     EOF, __DIR__, [
     '@PER-CS3x0:risky' => true,

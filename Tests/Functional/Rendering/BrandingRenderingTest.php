@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Copyright (c) 2025-2026 Netresearch DTT GmbH
+ * Copyright (c) 2025-2026 Lufox Digital GmbH
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
@@ -19,7 +19,7 @@ use TYPO3\CMS\Core\View\ViewFactoryInterface;
 /**
  * The Netresearch-theme output templates carry the brand placement of netresearch-branding
  * (references/logo.md, "Placement Requirements"): the symbol-only [n] logo in a header, and a
- * footer with "Netresearch DTT GmbH" linked to https://www.netresearch.de/.
+ * footer with "Lufox Digital GmbH" linked to https://www.lufox.de/.
  *
  * The logo is inline SVG, never a file or URL reference: the renderer turns these pages into
  * PNG and PDF and may run with outside requests blocked.
@@ -35,7 +35,7 @@ final class BrandingRenderingTest extends AbstractFunctionalTestCase
     /** Story template of the Netresearch theme. */
     private const string STORY_TEMPLATE = 'Story/Nr';
 
-    private const string LOGO_TITLE = '<title>Netresearch DTT GmbH</title>';
+    private const string LOGO_TITLE = '<title>Lufox Digital GmbH</title>';
 
     private const string FRAME = '<path fill="#2F99A4" d="M209.6,0V31.62h32.77a26.38,26.38,0,0,1,26.44,26.43V242';
 
@@ -43,7 +43,7 @@ final class BrandingRenderingTest extends AbstractFunctionalTestCase
 
     private const string LOGO_IN_HEADER = '~<header\b[^>]*>(?:(?!</header>).)*?' . self::LOGO_TITLE . '~s';
 
-    private const string FOOTER_LINK = '~<footer\b[^>]*>(?:(?!</footer>).)*?<a href="https://www\.netresearch\.de/"[^>]*>Netresearch DTT GmbH</a>~s';
+    private const string FOOTER_LINK = '~<footer\b[^>]*>(?:(?!</footer>).)*?<a href="https://www\.lufox\.de/"[^>]*>Lufox Digital GmbH</a>~s';
 
     /**
      * Meta's Stories ads guide asks to keep 14% of a 9:16 story (269 of 1920 px) at the top

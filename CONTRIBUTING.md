@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: GPL-2.0-or-later -->
-<!-- SPDX-FileCopyrightText: Netresearch DTT GmbH -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
 # Contributing to nr_repurpose
 
 ## Development Setup
@@ -128,19 +128,19 @@ If a release ran only partly, `.github/workflows/republish.yml` (manual
 
 ## Governance and policies
 
-This extension follows the organisation-wide Netresearch policies:
+This extension follows the organisation-wide Lufox policies:
 
-- [Governance](https://github.com/netresearch/.github/blob/main/GOVERNANCE.md):
+- [Governance](https://github.com/lufox-digital/.github/blob/main/GOVERNANCE.md):
   ownership, roles, how decisions are made and conflicts resolved.
-- [Roadmap](https://github.com/netresearch/.github/blob/main/ROADMAP.md):
+- [Roadmap](https://github.com/lufox-digital/.github/blob/main/ROADMAP.md):
   planned and excluded work for the next twelve months.
-- [Handling of dependency and code analysis findings](https://github.com/netresearch/.github/blob/main/SECURITY.md#handling-of-dependency-and-code-analysis-findings):
+- [Handling of dependency and code analysis findings](https://github.com/lufox-digital/.github/blob/main/SECURITY.md#handling-of-dependency-and-code-analysis-findings):
   which vulnerability, licence and static-analysis findings must be fixed,
   by when, and how exceptions are recorded.
-- [Secret management](https://github.com/netresearch/.github/blob/main/SECURITY.md#secret-management):
+- [Secret management](https://github.com/lufox-digital/.github/blob/main/SECURITY.md#secret-management):
   where project, CI and release credentials are stored, who may use them,
   and when they are rotated.
-- [Access roster](https://github.com/netresearch/.github/blob/main/docs/access-roster.md):
+- [Access roster](https://github.com/lufox-digital/.github/blob/main/docs/access-roster.md):
   the people and teams with administrative or write access to this
   repository.
 
@@ -150,7 +150,7 @@ Checks that run on every pull request in this repository:
   an installed package) and Opengrep SAST, both through
   `typo3-ci-workflows`' `security.yml` (which Opengrep findings block a
   pull request is set by the organisation's
-  [static analysis rule](https://github.com/netresearch/.github/blob/main/SECURITY.md#static-analysis-sast));
+  [static analysis rule](https://github.com/lufox-digital/.github/blob/main/SECURITY.md#static-analysis-sast));
   Dependency Review (fails on newly added dependencies with a vulnerability
   of severity high or higher); PHP License Audit (`license-check.yml`, fails
   when a licence string in `composer licenses` output matches its default
@@ -165,7 +165,7 @@ Checks that run on every pull request in this repository:
 ## Security
 
 Report vulnerabilities privately through
-[GitHub Security Advisories](https://github.com/netresearch/t3x-nr-repurpose/security/advisories/new),
+[GitHub Security Advisories](https://github.com/lufox-digital/t3x-nr-repurpose/security/advisories/new),
 not in a public issue.
 
 The security expectations, threat model and controls of the extension are in

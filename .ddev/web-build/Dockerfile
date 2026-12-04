@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-# SPDX-FileCopyrightText: Netresearch DTT GmbH
+# SPDX-FileCopyrightText: Lufox Digital GmbH
 
 # Appended after DDEV's own web image (Debian trixie). Binaries used across the project:
 # - ffmpeg: podcast audio concat/probe (Plan 5)
