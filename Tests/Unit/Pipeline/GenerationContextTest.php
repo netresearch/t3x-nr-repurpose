@@ -31,10 +31,10 @@ final class GenerationContextTest extends TestCase
         $brief = new ContentBrief('Quarterly report', 'Summary.', ['Point'], [], 'Analysts', 'en');
 
         return new GenerationContext(
-            job: JobSnapshots::of(['uid' => 42, 'theme' => 'nr', 'be_user' => 7, 'want_podcast' => 1]),
+            job: JobSnapshots::of(['uid' => 42, 'theme' => 'lufox', 'be_user' => 7, 'want_podcast' => 1]),
             document: $document,
             brief: $brief,
-            theme: 'nr',
+            theme: 'lufox',
             beUser: 7,
         );
     }
@@ -48,7 +48,7 @@ final class GenerationContextTest extends TestCase
     {
         $ctx = $this->makeContext();
 
-        self::assertSame('nr', $ctx->theme);
+        self::assertSame('lufox', $ctx->theme);
         self::assertSame(7, $ctx->beUser);
         self::assertSame('Quarterly report', $ctx->document->title);
         self::assertSame('en', $ctx->brief->language);

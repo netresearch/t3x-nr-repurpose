@@ -69,7 +69,7 @@ final class StoryGeneratorTest extends TestCase
     ]];
 
     /** @param list<string> $keyPoints */
-    private function context(bool $wantStory = true, array $keyPoints = ['Point'], ResolvedPromptSnippets $snippets = new ResolvedPromptSnippets(), ?CapabilityGrants $grants = null, string $summary = 'A crisp summary.', AiLabelSettings $aiLabel = new AiLabelSettings(), bool $wantVideo = false, string $theme = 'nr'): GenerationContext
+    private function context(bool $wantStory = true, array $keyPoints = ['Point'], ResolvedPromptSnippets $snippets = new ResolvedPromptSnippets(), ?CapabilityGrants $grants = null, string $summary = 'A crisp summary.', AiLabelSettings $aiLabel = new AiLabelSettings(), bool $wantVideo = false, string $theme = 'lufox'): GenerationContext
     {
         $document = new SourceDocument('Report', 'text', 'https://example.com/', 0, 'en');
         $brief    = new ContentBrief('Report', $summary, $keyPoints, [], 'All', 'en');
@@ -920,9 +920,10 @@ final class StoryGeneratorTest extends TestCase
     public static function themePalettes(): array
     {
         return [
-            'Netresearch' => ['nr', 'teal and orange corporate'],
-            'Lufox'       => ['lufox', 'calm brand blue and anthracite on warm beige, flat'],
-            'Neutral'     => ['neutral', 'neutral light'],
+            'Lufox'                              => ['lufox', 'calm brand blue and anthracite on warm beige, flat'],
+            'Neutral'                            => ['neutral', 'neutral light'],
+            'removed Netresearch theme as Lufox' => ['nr', 'calm brand blue and anthracite on warm beige, flat'],
+            'unknown value as Lufox'             => ['unknown', 'calm brand blue and anthracite on warm beige, flat'],
         ];
     }
 

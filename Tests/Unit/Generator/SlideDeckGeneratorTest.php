@@ -115,7 +115,7 @@ final class SlideDeckGeneratorTest extends TextGeneratorTestCase
         self::assertSame(99, $row['file_uid']);
         self::assertSame('<html>deck</html>', $row['source_html']);
 
-        self::assertSame('nr', $this->templateCalls[0]['theme']);
+        self::assertSame('lufox', $this->templateCalls[0]['theme']);
         self::assertSame($this->validAnswer()['slides'], $this->templateCalls[0]['content']['slides']);
         self::assertSame('https://example.com/report', $this->templateCalls[0]['sourceLabel']);
         self::assertSame('de', $this->templateCalls[0]['language']);

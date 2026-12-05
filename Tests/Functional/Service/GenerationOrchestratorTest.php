@@ -74,13 +74,13 @@ final class GenerationOrchestratorTest extends AbstractFunctionalTestCase
 
     private const string SOURCE_URL = 'https://example.com/';
 
-    private function seedJob(int $beUser = 0): int
+    private function seedJob(int $beUser = 0, string $theme = 'lufox'): int
     {
         $conn = GeneralUtility::makeInstance(ConnectionPool::class)
             ->getConnectionForTable('tx_nrrepurpose_domain_model_job');
         $conn->insert('tx_nrrepurpose_domain_model_job', [
             'pid'    => 0, 'source_type' => 'url', 'source_value' => self::SOURCE_URL,
-            'theme'  => 'nr', 'want_podcast' => 1, 'want_schaubild' => 1, 'want_story' => 1,
+            'theme'  => $theme, 'want_podcast' => 1, 'want_schaubild' => 1, 'want_story' => 1,
             'status' => 'queued', 'be_user' => $beUser,
         ]);
 
@@ -160,6 +160,34 @@ final class GenerationOrchestratorTest extends AbstractFunctionalTestCase
         }
     }
 
+    /**
+     * A job stored before the Netresearch theme was removed still names it ('nr'); the
+     * generators get the Lufox theme for it, whether or not the upgrade wizard has run.
+     */
+    public function testAJobWithTheRemovedNetresearchThemeReachesTheGeneratorsAsLufox(): void
+    {
+        $jobUid    = $this->seedJob(theme: 'nr');
+        $jobs      = $this->get(JobProcessingRepository::class);
+        $generator = new RecordingArtifactGenerator($jobs);
+
+        $orchestrator = new GenerationOrchestrator(
+            $jobs,
+            new NullLogger(),
+            $this->stubIngestion($this->stubDocument()),
+            $this->stubAnalyzer($this->stubBrief()),
+            $this->get(PromptSnippetResolver::class),
+            $this->get(TechnicalActorContextInterface::class),
+            $this->get(ExtensionConfiguration::class),
+            $this->get(CapabilityGrantResolver::class),
+            $this->get(AiLabelSettingsFactory::class),
+            [$generator],
+        );
+        $orchestrator->process($jobUid);
+
+        self::assertInstanceOf(GenerationContext::class, $generator->seen);
+        self::assertSame('lufox', $generator->seen->theme);
+    }
+
     public function testProcessRunsIngestAnalyzeGenerateAndEndsDone(): void
     {
         $jobUid = $this->seedJob();
@@ -185,7 +213,7 @@ final class GenerationOrchestratorTest extends AbstractFunctionalTestCase
         $orchestrator->process($jobUid);
 
         self::assertInstanceOf(GenerationContext::class, $generator->seen);
-        self::assertSame('nr', $generator->seen->theme);
+        self::assertSame('lufox', $generator->seen->theme);
         self::assertSame(self::QUARTERLY_REPORT, $generator->seen->brief->title);
         self::assertSame('Revenue grew across all regions.', $generator->seen->document->text);
         // A job without a prompt-snippet selection resolves to the empty default (real resolver).
@@ -247,7 +275,7 @@ final class GenerationOrchestratorTest extends AbstractFunctionalTestCase
         $conn = GeneralUtility::makeInstance(ConnectionPool::class)->getConnectionForTable('tx_nrrepurpose_domain_model_job');
         $conn->insert('tx_nrrepurpose_domain_model_job', [
             'pid'               => 0, 'source_type' => 'url', 'source_value' => self::SOURCE_URL,
-            'theme'             => 'nr', 'want_podcast' => 0, 'want_schaubild' => 0, 'want_story' => 0,
+            'theme'             => 'lufox', 'want_podcast' => 0, 'want_schaubild' => 0, 'want_story' => 0,
             'want_exec_summary' => 0, 'want_faq' => 1, 'want_social_post' => 0, 'want_newsletter' => 0,
             'status'            => 'queued',
         ]);
@@ -539,7 +567,7 @@ final class GenerationOrchestratorTest extends AbstractFunctionalTestCase
         $conn = GeneralUtility::makeInstance(ConnectionPool::class)->getConnectionForTable('tx_nrrepurpose_domain_model_job');
         $conn->insert('tx_nrrepurpose_domain_model_job', [
             'pid'    => 0, 'source_type' => $sourceType, 'source_value' => $sourceValue,
-            'theme'  => 'nr', 'want_podcast' => 0, 'want_schaubild' => 0, 'want_story' => 0,
+            'theme'  => 'lufox', 'want_podcast' => 0, 'want_schaubild' => 0, 'want_story' => 0,
             'status' => 'queued',
         ]);
         $jobUid = (int) $conn->lastInsertId();

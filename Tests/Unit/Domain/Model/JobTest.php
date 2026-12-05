@@ -64,6 +64,35 @@ final class JobTest extends TestCase
         self::assertFalse($job->isWantNewsletter());
     }
 
+    public function testANewJobUsesTheLufoxTheme(): void
+    {
+        self::assertSame('lufox', (new Job())->getTheme());
+    }
+
+    /** @return array<string, array{string, string}> stored theme, theme the record shows */
+    public static function storedThemes(): array
+    {
+        return [
+            'Lufox'                     => ['lufox', 'lufox'],
+            'neutral'                   => ['neutral', 'neutral'],
+            'removed Netresearch theme' => ['nr', 'lufox'],
+            'unknown value'             => ['unknown', 'lufox'],
+        ];
+    }
+
+    /**
+     * The job view prints the label of the job's theme (theme.<value>); a job that still names
+     * the removed Netresearch theme shows the Lufox theme it renders in, not a missing label.
+     */
+    #[DataProvider('storedThemes')]
+    public function testAStoredThemeOtherThanNeutralReadsAsLufox(string $stored, string $theme): void
+    {
+        $job = new Job();
+        $job->setTheme($stored);
+
+        self::assertSame($theme, $job->getTheme());
+    }
+
     /** @return array<string, array{string, string}> stored value, shown value */
     public static function sourceValues(): array
     {

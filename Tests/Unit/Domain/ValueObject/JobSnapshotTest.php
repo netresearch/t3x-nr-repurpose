@@ -108,13 +108,35 @@ final class JobSnapshotTest extends TestCase
         self::assertSame(SourceType::Url, $job->sourceType);
         self::assertSame('', $job->sourceValue);
         self::assertSame(PdfMode::Auto, $job->pdfMode);
-        self::assertSame('nr', $job->theme);
+        self::assertSame('lufox', $job->theme);
         self::assertSame(0, $job->beUser);
         self::assertSame('', $job->site, 'A row from before the column names no site');
         self::assertTrue($job->promptSnippets->isEmpty());
         foreach (self::FLAGS as $type) {
             self::assertFalse($job->wants($type), $type->value);
         }
+    }
+
+    /** @return array<string, array{string, string}> stored theme, theme the pipeline reads */
+    public static function storedThemes(): array
+    {
+        return [
+            'Lufox'                     => ['lufox', 'lufox'],
+            'neutral'                   => ['neutral', 'neutral'],
+            'removed Netresearch theme' => ['nr', 'lufox'],
+            'unknown value'             => ['unknown', 'lufox'],
+            'empty value'               => ['', 'lufox'],
+        ];
+    }
+
+    /**
+     * A job stored before the Netresearch theme was removed still names it ('nr') until the
+     * upgrade wizard has run; it renders in the Lufox theme, the default, as any unknown value does.
+     */
+    #[DataProvider('storedThemes')]
+    public function testAStoredThemeOtherThanNeutralReadsAsLufox(string $stored, string $theme): void
+    {
+        self::assertSame($theme, JobSnapshot::fromRow(['uid' => 1, 'theme' => $stored])->theme);
     }
 
     /**

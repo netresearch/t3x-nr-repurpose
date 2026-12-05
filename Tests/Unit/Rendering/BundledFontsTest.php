@@ -66,7 +66,7 @@ final class BundledFontsTest extends TestCase
         self::assertSame([], array_values($missing), 'not bundled in Resources/Private/Fonts/fonts.json');
     }
 
-    public function testTheTemplatesRequestTheThreeBundledFamilies(): void
+    public function testTheTemplatesRequestTheBundledFamilies(): void
     {
         // Guards the parser above: if it found nothing, the test per template would pass vacuously.
         $all = '';
@@ -74,7 +74,7 @@ final class BundledFontsTest extends TestCase
             $all .= file_get_contents($template);
         }
 
-        foreach (['family=Raleway', 'family=Open+Sans', 'family=Inter'] as $needle) {
+        foreach (['family=Manrope', 'family=IBM+Plex+Sans', 'family=Inter'] as $needle) {
             self::assertStringContainsString($needle, $all);
         }
     }

@@ -55,7 +55,7 @@ final class SchaubildGeneratorTest extends TestCase
 {
     use PromptBoundaryAssertions;
 
-    private function context(ResolvedPromptSnippets $snippets = new ResolvedPromptSnippets(), ?CapabilityGrants $grants = null, string $summary = 'Summary', AiLabelSettings $aiLabel = new AiLabelSettings(), string $theme = 'nr'): GenerationContext
+    private function context(ResolvedPromptSnippets $snippets = new ResolvedPromptSnippets(), ?CapabilityGrants $grants = null, string $summary = 'Summary', AiLabelSettings $aiLabel = new AiLabelSettings(), string $theme = 'lufox'): GenerationContext
     {
         $document = new SourceDocument('Report', 'text', 'https://example.com/', 0, 'en');
         $brief    = new ContentBrief('Report', $summary, ['A', 'B'], [['heading' => 'H', 'body' => 'B']], 'All', 'en');
@@ -365,9 +365,10 @@ final class SchaubildGeneratorTest extends TestCase
     public static function themePalettes(): array
     {
         return [
-            'Netresearch' => ['nr', 'teal and orange corporate'],
-            'Lufox'       => ['lufox', 'calm brand blue and anthracite on warm beige, flat'],
-            'Neutral'     => ['neutral', 'neutral light'],
+            'Lufox'                              => ['lufox', 'calm brand blue and anthracite on warm beige, flat'],
+            'Neutral'                            => ['neutral', 'neutral light'],
+            'removed Netresearch theme as Lufox' => ['nr', 'calm brand blue and anthracite on warm beige, flat'],
+            'unknown value as Lufox'             => ['unknown', 'calm brand blue and anthracite on warm beige, flat'],
         ];
     }
 

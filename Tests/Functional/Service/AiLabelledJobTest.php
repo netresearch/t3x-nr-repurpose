@@ -363,7 +363,7 @@ final class AiLabelledJobTest extends AbstractFunctionalTestCase
         $conn = GeneralUtility::makeInstance(ConnectionPool::class)->getConnectionForTable('tx_nrrepurpose_domain_model_job');
         $row  = [
             'pid'               => 0, 'source_type' => 'url', 'source_value' => 'https://example.com/',
-            'theme'             => 'nr', 'want_podcast' => (int) $podcast, 'want_schaubild' => (int) $schaubild, 'want_story' => 0,
+            'theme'             => 'lufox', 'want_podcast' => (int) $podcast, 'want_schaubild' => (int) $schaubild, 'want_story' => 0,
             'want_exec_summary' => 0, 'want_faq' => (int) $faq, 'want_social_post' => 0, 'want_newsletter' => 0,
             'status'            => 'queued',
         ];

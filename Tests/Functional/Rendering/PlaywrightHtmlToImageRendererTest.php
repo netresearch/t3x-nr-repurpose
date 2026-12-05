@@ -98,23 +98,23 @@ final class PlaywrightHtmlToImageRendererTest extends AbstractFunctionalTestCase
      * The templates @import their web fonts from Google Fonts, but the renderer has no
      * network access: the @import must be served from the fonts bundled in
      * Resources/Private/Fonts. The render with the @import has to match a render that
-     * embeds the bundled Raleway file itself, and differ from the fallback font.
+     * embeds the bundled Manrope file itself, and differ from the fallback font.
      */
     public function testTemplateWebFontsComeFromTheBundledFiles(): void
     {
-        $text = '<p style="margin:0;font:700 40px/1 Raleway,monospace">Raleway 48 Mio. Äöü</p>';
+        $text = '<p style="margin:0;font:700 40px/1 Manrope,monospace">Manrope 48 Mio. Äöü</p>';
         $page = static fn (string $style): string => '<!doctype html><html><head><style>' . $style
             . 'html,body{margin:0;background:#fff}</style></head><body>' . $text . '</body></html>';
-        $bundle = dirname(__DIR__, 3) . '/Resources/Private/Fonts/Raleway/Raleway[wght].ttf';
+        $bundle = dirname(__DIR__, 3) . '/Resources/Private/Fonts/Manrope/Manrope[wght].ttf';
         self::assertFileExists($bundle);
 
-        $imported = $this->pixels($page("@import url('https://fonts.googleapis.com/css2?family=Raleway:wght@600;700&family=Open+Sans:wght@400;600&display=swap');"));
-        $embedded = $this->pixels($page("@font-face{font-family:'Raleway';font-weight:100 900;src:url(data:font/ttf;base64,"
+        $imported = $this->pixels($page("@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap');"));
+        $embedded = $this->pixels($page("@font-face{font-family:'Manrope';font-weight:200 800;src:url(data:font/ttf;base64,"
             . base64_encode((string) file_get_contents($bundle)) . ") format('truetype')}"));
         $fallback = $this->pixels($page(''));
 
         self::assertNotSame($fallback, $embedded, 'the bundled font renders like the fallback, the comparison proves nothing');
-        self::assertSame($embedded, $imported, 'the @import did not render in the bundled Raleway');
+        self::assertSame($embedded, $imported, 'the @import did not render in the bundled Manrope');
     }
 
     /** Renders $html at 600x60 and returns a hash of its decoded pixels. */

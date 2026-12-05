@@ -42,7 +42,7 @@ From one source (URL or PDF) the pipeline derives a single faithful `ContentBrie
   times come from the measured segment durations.
 - **Schaubild** — three variants for comparison: pure HTML (Fluid → headless Chromium →
   PNG), HTML with an AI-generated background, and a full AI image at the dimensions the
-  selected *layout* snippet defines. Branded NR or neutral theme.
+  selected *layout* snippet defines. Branded Lufox or neutral theme.
 - **Story** — a multi-slide carousel (9:16 slides): a cover hook, one slide per key
   point (at most four) and an outro with the source attribution — up to six slides, one
   artifact per slide. A single optional AI background is shared by all slides — generated
