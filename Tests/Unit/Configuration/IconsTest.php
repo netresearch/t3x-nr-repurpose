@@ -12,30 +12,31 @@ namespace Netresearch\NrRepurpose\Tests\Unit\Configuration;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The extension icon is the Netresearch [n] symbol (netresearch-branding,
- * references/typo3-extension-branding.md "Extension Icon"). That the backend module keeps
- * its own glyph is checked against the registries in
- * Tests/Functional/Configuration/IconRegistrationTest.
+ * The extension icon is the Lufox head in white on the brand-blue tile (lufox-branding,
+ * references/typo3.md "Extension icon"). That the backend module keeps its own glyph is
+ * checked against the registries in Tests/Functional/Configuration/IconRegistrationTest.
  */
 final class IconsTest extends TestCase
 {
     private const string ROOT = __DIR__ . '/../../..';
 
-    /** The frame and the letter of the [n] mark, from the brand reference's SVG source. */
-    private const string FRAME_PATH = 'M209.6,0V31.62h32.77a26.38,26.38,0,0,1,26.44,26.43V242';
+    /** The two paths of the head, from lufox_kopf_weiss.svg of the brand assets. */
+    private const string HEAD_CHIN_PATH = 'M163.4742,360.0033';
 
-    private const string LETTER_PATH = 'M221.44,120.41c0-34.48-13.94-57.82-48.93-57.82';
+    private const string HEAD_FACE_PATH = 'M366.4276,56.3897';
 
-    public function testTheExtensionIconIsTheNetresearchSymbolInTheBrandColours(): void
+    public function testTheExtensionIconIsTheLufoxHeadOnTheBrandTile(): void
     {
         $svg = (string) file_get_contents(self::ROOT . '/Resources/Public/Icons/Extension.svg');
 
-        self::assertStringContainsString('<title>Lufox Digital GmbH</title>', $svg);
-        self::assertMatchesRegularExpression('~<path fill="#2F99A4" d="' . preg_quote(self::FRAME_PATH, '~') . '~', $svg);
-        self::assertMatchesRegularExpression('~<path fill="#585961" d="' . preg_quote(self::LETTER_PATH, '~') . '~', $svg);
-        // No accent orange, no white glyph and no inline style (backend CSP, style-src-attr).
-        self::assertStringNotContainsString('#FF4D00', $svg);
-        self::assertStringNotContainsString('#FFFFFF', $svg);
+        self::assertMatchesRegularExpression('~<title>[^<]+ - Lufox Digital GmbH</title>~', $svg);
+        self::assertStringContainsString('<rect width="64" height="64" rx="8" fill="#2563EB"/>', $svg);
+        self::assertStringContainsString('<path fill="#FFFFFF" d="' . self::HEAD_CHIN_PATH, $svg);
+        self::assertStringContainsString('<path fill="#FFFFFF" d="' . self::HEAD_FACE_PATH, $svg);
+        // No Netresearch teal, no currentColor (the Extension Manager shows the file as <img>)
+        // and no inline style (backend CSP, style-src-attr).
+        self::assertStringNotContainsString('#2F99A4', $svg);
+        self::assertStringNotContainsString('currentColor', $svg);
         self::assertStringNotContainsString('style', $svg);
     }
 }
