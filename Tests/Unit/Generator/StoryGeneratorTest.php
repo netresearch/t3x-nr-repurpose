@@ -69,12 +69,12 @@ final class StoryGeneratorTest extends TestCase
     ]];
 
     /** @param list<string> $keyPoints */
-    private function context(bool $wantStory = true, array $keyPoints = ['Point'], ResolvedPromptSnippets $snippets = new ResolvedPromptSnippets(), ?CapabilityGrants $grants = null, string $summary = 'A crisp summary.', AiLabelSettings $aiLabel = new AiLabelSettings(), bool $wantVideo = false): GenerationContext
+    private function context(bool $wantStory = true, array $keyPoints = ['Point'], ResolvedPromptSnippets $snippets = new ResolvedPromptSnippets(), ?CapabilityGrants $grants = null, string $summary = 'A crisp summary.', AiLabelSettings $aiLabel = new AiLabelSettings(), bool $wantVideo = false, string $theme = 'lufox'): GenerationContext
     {
         $document = new SourceDocument('Report', 'text', 'https://example.com/', 0, 'en');
         $brief    = new ContentBrief('Report', $summary, $keyPoints, [], 'All', 'en');
 
-        return new GenerationContext(JobSnapshots::of(['uid' => 21, 'theme' => 'nr', 'be_user' => 5, 'want_story' => $wantStory ? 1 : 0, 'want_video' => $wantVideo ? 1 : 0, 'source_type' => 'page', 'site' => 'main']), $document, $brief, 'nr', 5, $snippets, grants: $grants ?? CapabilityGrants::all(), aiLabel: $aiLabel);
+        return new GenerationContext(JobSnapshots::of(['uid' => 21, 'theme' => $theme, 'be_user' => 5, 'want_story' => $wantStory ? 1 : 0, 'want_video' => $wantVideo ? 1 : 0, 'source_type' => 'page', 'site' => 'main']), $document, $brief, $theme, 5, $snippets, grants: $grants ?? CapabilityGrants::all(), aiLabel: $aiLabel);
     }
 
     /** @param array<mixed>|Throwable $completionResult */
@@ -914,6 +914,28 @@ final class StoryGeneratorTest extends TestCase
             self::assertStringNotContainsString('TONE OF VOICE', $prompt);
             self::assertStringNotContainsString('LAYOUT:', $prompt);
         }
+    }
+
+    /** @return array<string, array{0: string, 1: string}> theme, palette the background prompt asks for */
+    public static function themePalettes(): array
+    {
+        return [
+            'Lufox'                              => ['lufox', 'calm brand blue and anthracite on warm beige, flat'],
+            'Neutral'                            => ['neutral', 'neutral light'],
+            'removed Netresearch theme as Lufox' => ['nr', 'calm brand blue and anthracite on warm beige, flat'],
+            'unknown value as Lufox'             => ['unknown', 'calm brand blue and anthracite on warm beige, flat'],
+        ];
+    }
+
+    #[DataProvider('themePalettes')]
+    public function testTheBackgroundPromptAsksForThePaletteOfTheJobTheme(string $theme, string $palette): void
+    {
+        $imageGenerator = $this->imageGenerator(true);
+        $generator      = $this->generator([], $this->renderer(), $imageGenerator, $this->jobs(), $this->allowingBudget(), $this->compositor(), $this->completion(self::THREE_SLIDES));
+
+        self::assertTrue($generator->generate($this->context(theme: $theme)));
+
+        self::assertStringContainsString('Theme: ' . $palette . '.', $imageGenerator->prompts[0]);
     }
 
     public function testEverySlideRecordsCopyPromptsAndTheSharedBackgroundImageCall(): void

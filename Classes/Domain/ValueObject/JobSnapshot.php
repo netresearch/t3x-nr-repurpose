@@ -13,6 +13,7 @@ use Netresearch\NrRepurpose\Domain\Enum\ArtifactType;
 use Netresearch\NrRepurpose\Domain\Enum\JobStatus;
 use Netresearch\NrRepurpose\Domain\Enum\PdfMode;
 use Netresearch\NrRepurpose\Domain\Enum\SourceType;
+use Netresearch\NrRepurpose\Domain\Enum\Theme;
 use Netresearch\NrRepurpose\Exception\MalformedJobRowException;
 
 /**
@@ -21,7 +22,7 @@ use Netresearch\NrRepurpose\Exception\MalformedJobRowException;
  * generators read these properties.
  *
  * A missing column takes the value the pipeline assumed before this object existed:
- * status "queued", source_type "url", theme "nr", pdf_mode Auto, 0 for be_user and
+ * status "queued", source_type "url", theme "lufox", pdf_mode Auto, 0 for be_user and
  * source_depth, an empty string for source_value, source_url and site and no snippet selection, and false for
  * every want_* flag. A present value of the wrong type, an unknown status or
  * source_type, and a missing or non-positive uid are rejected.
@@ -35,7 +36,7 @@ final readonly class JobSnapshot
         // The URL of a url or pdf_url job, the page uid of a page job; '' when the column is NULL.
         public string $sourceValue,
         public PdfMode $pdfMode,
-        public string $theme,   // 'nr' | 'neutral', not validated (as before)
+        public string $theme,   // 'lufox' | 'neutral'; any other stored value, such as the removed 'nr', reads as 'lufox'
         public int $beUser,
         public PromptSnippetSelection $promptSnippets,
         public int $sourceDepth = 0,
@@ -115,7 +116,7 @@ final readonly class JobSnapshot
             sourceType: $sourceType,
             sourceValue: self::string($row, 'source_value', ''),
             pdfMode: PdfMode::fromJobValue(self::string($row, 'pdf_mode', PdfMode::Auto->value)),
-            theme: self::string($row, 'theme', 'nr'),
+            theme: Theme::fromStored(self::string($row, 'theme', Theme::Lufox->value))->value,
             beUser: self::unsignedInt($row, 'be_user', 0),
             promptSnippets: PromptSnippetSelection::fromJson(self::string($row, 'prompt_snippets', '')),
             sourceDepth: self::unsignedInt($row, 'source_depth', 0),

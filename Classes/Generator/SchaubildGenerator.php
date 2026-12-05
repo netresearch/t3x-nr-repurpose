@@ -14,6 +14,7 @@ use Netresearch\NrLlm\Service\Option\ChatOptions;
 use Netresearch\NrRepurpose\Domain\Enum\ArtifactStatus;
 use Netresearch\NrRepurpose\Domain\Enum\ArtifactType;
 use Netresearch\NrRepurpose\Domain\Enum\FailureReason;
+use Netresearch\NrRepurpose\Domain\Enum\Theme;
 use Netresearch\NrRepurpose\Generator\Image\ImageGeneratorInterface;
 use Netresearch\NrRepurpose\Generator\Support\DiagramBodySanitizer;
 use Netresearch\NrRepurpose\Persistence\JobProcessingRepository;
@@ -558,7 +559,10 @@ class SchaubildGenerator extends AbstractGenerator
             'Abstract, subtle background for an infographic about "%s". Soft gradients, no text, '
             . 'leave the center calm for an overlay. Theme: %s.',
             $ctx->brief->title,
-            $ctx->theme === 'nr' ? 'teal and orange corporate' : 'neutral light',
+            match (Theme::fromStored($ctx->theme)) {
+                Theme::Lufox   => 'calm brand blue and anthracite on warm beige, flat',
+                Theme::Neutral => 'neutral light',
+            },
         ) . $this->imageHints($ctx));
     }
 

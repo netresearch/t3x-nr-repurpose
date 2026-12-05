@@ -59,7 +59,7 @@ final class StubArtifactGeneratorTest extends TestCase
             }
         };
         $logger  = new RecordingLogger();
-        $context = new GenerationContext(JobSnapshots::of(['uid' => 7]), new SourceDocument('Doc', 'text', 'https://example.com/', 0, 'en'), new ContentBrief('Doc', 'Summary', [], [], 'All', 'en'), 'nr', 0);
+        $context = new GenerationContext(JobSnapshots::of(['uid' => 7]), new SourceDocument('Doc', 'text', 'https://example.com/', 0, 'en'), new ContentBrief('Doc', 'Summary', [], [], 'All', 'en'), 'lufox', 0);
 
         self::assertFalse((new StubArtifactGenerator($storage, $jobs, $logger))->generate($context));
         self::assertSame([['status' => 'failed', 'error' => 'Stub artifact failed']], $jobs->inserted);
@@ -99,7 +99,7 @@ final class StubArtifactGeneratorTest extends TestCase
             JobSnapshots::of(['uid' => 7, 'source_value' => 'https://user:secret@example.com/doc.pdf?token=abc#frag']),
             new SourceDocument('Doc', 'text', 'https://example.com/doc.pdf', 0, 'en'),
             new ContentBrief('Doc', 'Summary', [], [], 'All', 'en'),
-            'nr',
+            'lufox',
             0,
         );
 

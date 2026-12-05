@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Netresearch\NrRepurpose\Tests\Functional\Rendering;
 
+use Netresearch\NrRepurpose\Generator\RendersThemeTemplates;
 use Netresearch\NrRepurpose\Tests\Functional\AbstractFunctionalTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use TYPO3\CMS\Core\Localization\LanguageServiceFactory;
@@ -17,9 +18,9 @@ use TYPO3\CMS\Core\View\ViewFactoryData;
 use TYPO3\CMS\Core\View\ViewFactoryInterface;
 
 /**
- * The Netresearch-theme output templates carry the brand placement of netresearch-branding
- * (references/logo.md, "Placement Requirements"): the symbol-only [n] logo in a header, and a
- * footer with "Lufox Digital GmbH" linked to https://www.lufox.de/.
+ * The Lufox-theme output templates carry the brand placement of lufox-branding
+ * (references/logo.md): the Lufox logo in a header, and a footer with "Lufox Digital GmbH"
+ * linked to https://www.lufox.de/.
  *
  * The logo is inline SVG, never a file or URL reference: the renderer turns these pages into
  * PNG and PDF and may run with outside requests blocked.
@@ -29,19 +30,20 @@ final class BrandingRenderingTest extends AbstractFunctionalTestCase
     /** Source label the templates print. */
     private const string SOURCE_LABEL = 'https://example.com/';
 
-    /** Schaubild template of the Netresearch theme. */
-    private const string SCHAUBILD_TEMPLATE = 'Schaubild/Nr';
+    /** Lufox theme: the word "Lufox" of the horizontal logo files, in black or in white. */
+    private const string LUFOX_WORD_BLACK = '<path fill="#000000" d="M557.3377,398.7805V132.1619';
 
-    /** Story template of the Netresearch theme. */
-    private const string STORY_TEMPLATE = 'Story/Nr';
+    private const string LUFOX_WORD_WHITE = '<path fill="#FFFFFF" d="M557.3377,398.7805V132.1619';
 
-    private const string LOGO_TITLE = '<title>Lufox Digital GmbH</title>';
+    /** Lufox theme: the head of the horizontal logo files, in brand blue or in white. */
+    private const string LUFOX_HEAD_BLUE = '<path fill="#2563EB" d="M423.4276,97.6833';
 
-    private const string FRAME = '<path fill="#2F99A4" d="M209.6,0V31.62h32.77a26.38,26.38,0,0,1,26.44,26.43V242';
+    private const string LUFOX_HEAD_WHITE = '<path fill="#FFFFFF" d="M423.4276,97.6833';
 
-    private const string LETTER = '<path fill="#585961" d="M221.44,120.41c0-34.48-13.94-57.82-48.93-57.82';
+    /** Lufox theme: the chin of the head-only file lufox_kopf_schwarz-blau.svg. */
+    private const string LUFOX_KOPF_CHIN = '<path fill="#000000" d="M163.4742,360.0033';
 
-    private const string LOGO_IN_HEADER = '~<header\b[^>]*>(?:(?!</header>).)*?' . self::LOGO_TITLE . '~s';
+    private const string LUFOX_LOGO_IN_HEADER = '~<header\b[^>]*>(?:(?!</header>).)*?<a class="lx-logo" href="https://www\.lufox\.de/" aria-label="Lufox Digital GmbH"><svg ~s';
 
     private const string FOOTER_LINK = '~<footer\b[^>]*>(?:(?!</footer>).)*?<a href="https://www\.lufox\.de/"[^>]*>Lufox Digital GmbH</a>~s';
 
@@ -62,8 +64,8 @@ final class BrandingRenderingTest extends AbstractFunctionalTestCase
         $GLOBALS['LANG'] = $this->get(LanguageServiceFactory::class)->create('default');
     }
 
-    /** @return array<string, array{0: string, 1: array<string, mixed>, 2: int, 3: int}> template, variables, logos, footer links */
-    public static function nrTemplates(): array
+    /** @return array<string, array<string, mixed>> case, template variables */
+    private static function templateVariables(): array
     {
         $schaubild = ['title' => 'Title', 'bodyHtml' => '<p>Body</p>', 'language' => 'de', 'aiLabel' => 'KI-generiert'];
         $story     = ['headline' => 'Headline', 'subline' => 'Subline', 'slideIndex' => 2, 'slideTotal' => 3, 'sourceLabel' => self::SOURCE_LABEL, 'aiLabel' => 'AI-generated'];
@@ -86,43 +88,115 @@ final class BrandingRenderingTest extends AbstractFunctionalTestCase
         ];
 
         return [
-            'Schaubild, opaque'                => [self::SCHAUBILD_TEMPLATE, $schaubild + ['transparent' => false], 1, 1],
-            'Schaubild, transparent overlay'   => [self::SCHAUBILD_TEMPLATE, $schaubild + ['transparent' => true], 1, 1],
-            'Story cover'                      => [self::STORY_TEMPLATE, $story + ['role' => 'cover', 'transparent' => false], 1, 1],
-            'Story point'                      => [self::STORY_TEMPLATE, $story + ['role' => 'point', 'transparent' => false], 1, 1],
-            'Story outro, transparent overlay' => [self::STORY_TEMPLATE, $story + ['role' => 'outro', 'transparent' => true], 1, 1],
-            // One logo per slide, since every slide is its own PDF page; the company link on
-            // the title and the closing slide.
-            'Slide deck' => ['SlideDeck/Nr', $deck, 4, 2],
-            'Handout'    => ['Handout/Nr', $handout, 1, 1],
+            'Schaubild, opaque'                => $schaubild + ['transparent' => false],
+            'Schaubild, transparent overlay'   => $schaubild + ['transparent' => true],
+            'Story cover'                      => $story + ['role' => 'cover', 'transparent' => false],
+            'Story point'                      => $story + ['role' => 'point', 'transparent' => false],
+            'Story outro, transparent overlay' => $story + ['role' => 'outro', 'transparent' => true],
+            'Slide deck'                       => $deck,
+            'Handout'                          => $handout,
         ];
     }
 
-    /** @param array<string, mixed> $variables */
-    #[DataProvider('nrTemplates')]
-    public function testTheSymbolLogoSitsInTheHeaderAsInlineSvgInTheBrandColours(string $template, array $variables, int $logos, int $footers): void
+    /** @return array<string, array{0: string, 1: array<string, mixed>, 2: array<string, int>, 3: int}> template, variables, logo parts, footer links */
+    public static function lufoxTemplates(): array
+    {
+        $variables = self::templateVariables();
+        $darkWord  = [self::LUFOX_WORD_BLACK => 1, self::LUFOX_HEAD_BLUE => 1];
+        $whiteBlue = [self::LUFOX_WORD_WHITE => 1, self::LUFOX_HEAD_BLUE => 1];
+
+        return [
+            // lufox_horizontal_schwarz-blau.svg on the light surface and on its white plate
+            'Schaubild, opaque'              => ['Schaubild/Lufox', $variables['Schaubild, opaque'], $darkWord, 1],
+            'Schaubild, transparent overlay' => ['Schaubild/Lufox', $variables['Schaubild, transparent overlay'], $darkWord, 1],
+            // lufox_horizontal_weiss.svg on brand blue; lufox_horizontal_blau-weiss.svg on the ink plate over a KI background
+            'Story cover'                      => ['Story/Lufox', $variables['Story cover'], [self::LUFOX_WORD_WHITE => 1, self::LUFOX_HEAD_WHITE => 1], 1],
+            'Story point'                      => ['Story/Lufox', $variables['Story point'], [self::LUFOX_WORD_WHITE => 1, self::LUFOX_HEAD_WHITE => 1], 1],
+            'Story outro, transparent overlay' => ['Story/Lufox', $variables['Story outro, transparent overlay'], $whiteBlue, 1],
+            // blau-weiss on the dark title slide, weiss on the blue closing slide, the head alone on both content slides
+            'Slide deck' => ['SlideDeck/Lufox', $variables['Slide deck'], [self::LUFOX_WORD_WHITE => 2, self::LUFOX_HEAD_BLUE => 1, self::LUFOX_HEAD_WHITE => 1, self::LUFOX_KOPF_CHIN => 2], 2],
+            'Handout'    => ['Handout/Lufox', $variables['Handout'], $darkWord, 1],
+        ];
+    }
+
+    /**
+     * The Lufox theme carries the Lufox logo files of lufox-branding (references/logo.md) inline,
+     * each inside a <header>, the variant chosen by the surface it sits on, and the Lufox type and
+     * palette.
+     *
+     * @param array<string, mixed> $variables
+     * @param array<string, int>   $parts
+     */
+    #[DataProvider('lufoxTemplates')]
+    public function testTheLufoxThemeCarriesTheLufoxLogoForItsSurfaceInTheHeader(string $template, array $variables, array $parts, int $footers): void
     {
         $html = $this->render($template, $variables);
 
-        self::assertSame($logos, substr_count($html, self::LOGO_TITLE), $html);
-        self::assertSame($logos, preg_match_all(self::LOGO_IN_HEADER, $html), 'every logo inside a <header>');
-        self::assertSame($logos, substr_count($html, self::FRAME));
-        self::assertSame($logos, substr_count($html, self::LETTER));
+        $logos = substr_count($html, '<a class="lx-logo"');
+        self::assertSame($logos, preg_match_all(self::LUFOX_LOGO_IN_HEADER, $html), 'every logo inside a <header>');
+        $all = [self::LUFOX_WORD_BLACK, self::LUFOX_WORD_WHITE, self::LUFOX_HEAD_BLUE, self::LUFOX_HEAD_WHITE, self::LUFOX_KOPF_CHIN];
+        foreach ($all as $part) {
+            self::assertSame($parts[$part] ?? 0, substr_count($html, $part), $part);
+        }
+        self::assertSame($logos, ($parts[self::LUFOX_WORD_BLACK] ?? 0) + ($parts[self::LUFOX_WORD_WHITE] ?? 0) + ($parts[self::LUFOX_KOPF_CHIN] ?? 0), 'one logo file per logo link');
         self::assertStringNotContainsString('<img', $html);
-        self::assertStringNotContainsString('netresearch-symbol-only.svg', $html);
+
+        self::assertStringContainsString('Manrope', $html);
+        self::assertStringContainsString('IBM Plex Sans', $html);
+        foreach (['#2F99A4', '#FF4D00', 'Raleway', 'Open Sans', 'linear-gradient', 'nr-logo'] as $netresearch) {
+            self::assertStringNotContainsStringIgnoringCase($netresearch, $html);
+        }
+        self::assertSame($footers, preg_match_all(self::FOOTER_LINK, $html), 'company link in the footer');
     }
 
-    /** @param array<string, mixed> $variables */
-    #[DataProvider('nrTemplates')]
-    public function testTheFooterLinksTheCompanyName(string $template, array $variables, int $logos, int $footers): void
+    /** @return array<string, array{string, bool}> theme value, whether it selects the Lufox template */
+    public static function themeValues(): array
     {
-        self::assertSame($footers, preg_match_all(self::FOOTER_LINK, $this->render($template, $variables)));
+        return [
+            'Lufox'                     => ['lufox', true],
+            'neutral'                   => ['neutral', false],
+            'removed Netresearch theme' => ['nr', true],
+            'unknown value'             => ['unknown', true],
+        ];
+    }
+
+    /**
+     * The job's theme value picks the template: 'neutral' the neutral one, any other value the
+     * Lufox one, including 'nr' of the removed Netresearch theme on a job the upgrade wizard has
+     * not migrated yet.
+     */
+    #[DataProvider('themeValues')]
+    public function testTheThemeValueSelectsItsTemplate(string $theme, bool $lufox): void
+    {
+        $viewFactory = $this->get(ViewFactoryInterface::class);
+        $renderer    = new readonly class ($viewFactory) {
+            use RendersThemeTemplates;
+
+            public function __construct(private ViewFactoryInterface $factory) {}
+
+            protected function viewFactory(): ViewFactoryInterface
+            {
+                return $this->factory;
+            }
+
+            /** @param array<string, mixed> $variables */
+            public function html(string $theme, array $variables): string
+            {
+                return $this->renderTemplate('Handout', $theme, $variables);
+            }
+        };
+        $variables = self::templateVariables()['Handout'];
+
+        $html = $renderer->html($theme, $variables);
+
+        self::assertSame($lufox, $html === $this->render('Handout/Lufox', $variables), 'renders the Lufox template');
+        self::assertSame(!$lufox, $html === $this->render('Handout/Neutral', $variables), 'renders the neutral template');
     }
 
     /** @return array<string, array{0: string}> */
     public static function storyTemplates(): array
     {
-        return ['Netresearch theme' => [self::STORY_TEMPLATE], 'Neutral theme' => ['Story/Neutral']];
+        return ['Lufox theme' => ['Story/Lufox'], 'Neutral theme' => ['Story/Neutral']];
     }
 
     /**
@@ -145,7 +219,7 @@ final class BrandingRenderingTest extends AbstractFunctionalTestCase
         self::assertSame(1, preg_match('~<div class="story__meta">\s*<div class="ai-label">AI-generated</div>\s*<div class="story__indicator">2/3</div>\s*</div>~', $html), $html);
         self::assertSame(0, preg_match('~\.(?:ai-label|story__indicator)\s*\{[^}]*\b(?:top|position):~', $html), 'no own position for the label or the indicator');
 
-        if ($template === self::STORY_TEMPLATE) {
+        if ($template !== 'Story/Neutral') {
             self::assertSame(1, preg_match('~\.story__header\s*\{[^}]*\btop:\s*(\d+)px~', $html, $header), 'top on .story__header');
             self::assertGreaterThanOrEqual(self::STORY_SAFE_EDGE, (int) $header[1], 'top of .story__header');
         }
@@ -155,8 +229,8 @@ final class BrandingRenderingTest extends AbstractFunctionalTestCase
     public static function transparentFooters(): array
     {
         return [
-            'Schaubild' => [self::SCHAUBILD_TEMPLATE, ['title' => 'T', 'bodyHtml' => '<p>B</p>', 'language' => 'de', 'aiLabel' => null], 'schaubild__footer'],
-            'Story'     => [self::STORY_TEMPLATE, ['headline' => 'H', 'subline' => 'S', 'role' => 'outro', 'slideIndex' => 3, 'slideTotal' => 3, 'sourceLabel' => self::SOURCE_LABEL, 'aiLabel' => null], 'story__brand'],
+            'Schaubild, Lufox theme' => ['Schaubild/Lufox', ['title' => 'T', 'bodyHtml' => '<p>B</p>', 'language' => 'de', 'aiLabel' => null], 'schaubild__footer'],
+            'Story, Lufox theme'     => ['Story/Lufox', ['headline' => 'H', 'subline' => 'S', 'role' => 'outro', 'slideIndex' => 3, 'slideTotal' => 3, 'sourceLabel' => self::SOURCE_LABEL, 'aiLabel' => null], 'story__brand'],
         ];
     }
 

@@ -15,6 +15,7 @@ use Netresearch\NrRepurpose\Domain\Enum\FailureReason;
 use Netresearch\NrRepurpose\Domain\Enum\JobStatus;
 use Netresearch\NrRepurpose\Domain\Enum\PdfMode;
 use Netresearch\NrRepurpose\Domain\Enum\SourceType;
+use Netresearch\NrRepurpose\Domain\Enum\Theme;
 use Netresearch\NrRepurpose\Domain\ValueObject\ArtifactTypeSummary;
 use Netresearch\NrRepurpose\Domain\ValueObject\PromptSnippetSelection;
 use Netresearch\NrRepurpose\Domain\ValueObject\SourceReport;
@@ -90,7 +91,7 @@ class Job extends AbstractEntity
     // calls on the configuration this site names (ADR-012).
     protected string $site = '';
 
-    protected string $theme = 'nr';
+    protected string $theme = 'lufox';
 
     protected string $pdfMode = 'auto';
 
@@ -276,9 +277,10 @@ class Job extends AbstractEntity
         return $this->sourceDepth > self::DEEPEST_NAMED_LEVEL ? 'all' : (string) $this->sourceDepth;
     }
 
+    /** A job that still names the removed Netresearch theme ('nr') or an unknown one reads as 'lufox'. */
     public function getTheme(): string
     {
-        return $this->theme;
+        return Theme::fromStored($this->theme)->value;
     }
 
     public function setTheme(string $theme): void

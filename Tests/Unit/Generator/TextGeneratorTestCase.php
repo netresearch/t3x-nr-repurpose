@@ -84,10 +84,10 @@ abstract class TextGeneratorTestCase extends TestCase
         );
 
         return new GenerationContext(
-            JobSnapshots::of(['uid' => 31, 'theme' => 'nr', 'be_user' => 7, $this->wantColumn() => $want ? 1 : 0, 'source_type' => 'page', 'site' => 'main']),
+            JobSnapshots::of(['uid' => 31, 'theme' => 'lufox', 'be_user' => 7, $this->wantColumn() => $want ? 1 : 0, 'source_type' => 'page', 'site' => 'main']),
             $document,
             $brief,
-            'nr',
+            'lufox',
             7,
             $snippets,
             // Text formats need no grant: prove it by granting nothing.

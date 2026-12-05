@@ -25,7 +25,7 @@ final class JobProcessingRepositoryTest extends AbstractFunctionalTestCase
             ->getConnectionForTable('tx_nrrepurpose_domain_model_job');
         $conn->insert('tx_nrrepurpose_domain_model_job', [
             'pid'    => 0, 'source_type' => 'url', 'source_value' => 'https://example.com/',
-            'theme'  => 'nr', 'want_podcast' => 1, 'want_schaubild' => 1, 'want_story' => 1,
+            'theme'  => 'lufox', 'want_podcast' => 1, 'want_schaubild' => 1, 'want_story' => 1,
             'status' => 'queued',
         ]);
 

@@ -42,10 +42,10 @@ final class AiLabelRenderingTest extends AbstractFunctionalTestCase
     public static function imageTemplates(): array
     {
         return [
-            'Schaubild, Netresearch theme' => ['Schaubild/Nr'],
-            'Schaubild, neutral theme'     => ['Schaubild/Neutral'],
-            'Story, Netresearch theme'     => ['Story/Nr'],
-            'Story, neutral theme'         => ['Story/Neutral'],
+            'Schaubild, Lufox theme'   => ['Schaubild/Lufox'],
+            'Schaubild, neutral theme' => ['Schaubild/Neutral'],
+            'Story, Lufox theme'       => ['Story/Lufox'],
+            'Story, neutral theme'     => ['Story/Neutral'],
         ];
     }
 

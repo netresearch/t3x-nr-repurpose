@@ -15,6 +15,7 @@ use Netresearch\NrRepurpose\Domain\Enum\ArtifactStatus;
 use Netresearch\NrRepurpose\Domain\Enum\ArtifactType;
 use Netresearch\NrRepurpose\Domain\Enum\FailureReason;
 use Netresearch\NrRepurpose\Domain\Enum\StorySlideRole;
+use Netresearch\NrRepurpose\Domain\Enum\Theme;
 use Netresearch\NrRepurpose\Exception\RunOwnershipLostException;
 use Netresearch\NrRepurpose\Generator\Image\ImageGeneratorInterface;
 use Netresearch\NrRepurpose\Generator\Support\StorySlide;
@@ -650,7 +651,10 @@ class StoryGenerator extends AbstractGenerator
             'Vertical 9:16 abstract background for an Instagram story about "%s". No text, soft '
             . 'gradients, leave space top and bottom for overlaid copy. Theme: %s.',
             $ctx->brief->title,
-            $ctx->theme === 'nr' ? 'teal and orange corporate' : 'neutral light',
+            match (Theme::fromStored($ctx->theme)) {
+                Theme::Lufox   => 'calm brand blue and anthracite on warm beige, flat',
+                Theme::Neutral => 'neutral light',
+            },
         );
 
         // Prepend the editor-maintained style preamble (the steering nr-llm Configuration's

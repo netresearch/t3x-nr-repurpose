@@ -55,12 +55,12 @@ final class SchaubildGeneratorTest extends TestCase
 {
     use PromptBoundaryAssertions;
 
-    private function context(ResolvedPromptSnippets $snippets = new ResolvedPromptSnippets(), ?CapabilityGrants $grants = null, string $summary = 'Summary', AiLabelSettings $aiLabel = new AiLabelSettings()): GenerationContext
+    private function context(ResolvedPromptSnippets $snippets = new ResolvedPromptSnippets(), ?CapabilityGrants $grants = null, string $summary = 'Summary', AiLabelSettings $aiLabel = new AiLabelSettings(), string $theme = 'lufox'): GenerationContext
     {
         $document = new SourceDocument('Report', 'text', 'https://example.com/', 0, 'en');
         $brief    = new ContentBrief('Report', $summary, ['A', 'B'], [['heading' => 'H', 'body' => 'B']], 'All', 'en');
 
-        return new GenerationContext(JobSnapshots::of(['uid' => 11, 'theme' => 'nr', 'be_user' => 4, 'want_schaubild' => 1, 'source_type' => 'page', 'site' => 'main']), $document, $brief, 'nr', 4, $snippets, grants: $grants ?? CapabilityGrants::all(), aiLabel: $aiLabel);
+        return new GenerationContext(JobSnapshots::of(['uid' => 11, 'theme' => $theme, 'be_user' => 4, 'want_schaubild' => 1, 'source_type' => 'page', 'site' => 'main']), $document, $brief, $theme, 4, $snippets, grants: $grants ?? CapabilityGrants::all(), aiLabel: $aiLabel);
     }
 
     /**
@@ -359,6 +359,28 @@ final class SchaubildGeneratorTest extends TestCase
         }
 
         self::assertSame(0, $imageGenerator->calls);
+    }
+
+    /** @return array<string, array{0: string, 1: string}> theme, palette the background prompt asks for */
+    public static function themePalettes(): array
+    {
+        return [
+            'Lufox'                              => ['lufox', 'calm brand blue and anthracite on warm beige, flat'],
+            'Neutral'                            => ['neutral', 'neutral light'],
+            'removed Netresearch theme as Lufox' => ['nr', 'calm brand blue and anthracite on warm beige, flat'],
+            'unknown value as Lufox'             => ['unknown', 'calm brand blue and anthracite on warm beige, flat'],
+        ];
+    }
+
+    #[DataProvider('themePalettes')]
+    public function testTheBackgroundPromptAsksForThePaletteOfTheJobTheme(string $theme, string $palette): void
+    {
+        $imageGenerator = $this->imageGenerator();
+        $generator      = $this->generator($this->renderer(), $this->compositor(), $imageGenerator, $this->storage(), $this->jobs(), $this->allowingBudget(), $this->completion());
+
+        self::assertTrue($generator->generate($this->context(theme: $theme)));
+
+        self::assertCount(1, array_filter($imageGenerator->prompts, static fn (string $prompt): bool => str_contains($prompt, 'Theme: ' . $palette . '.')), implode("\n---\n", $imageGenerator->prompts));
     }
 
     public function testImagePromptPreambleIsPrependedToBothAiImagePrompts(): void

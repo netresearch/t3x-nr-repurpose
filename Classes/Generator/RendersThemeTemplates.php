@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Netresearch\NrRepurpose\Generator;
 
+use Netresearch\NrRepurpose\Domain\Enum\Theme;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\View\ViewFactoryData;
 use TYPO3\CMS\Core\View\ViewFactoryInterface;
@@ -30,8 +31,12 @@ trait RendersThemeTemplates
      */
     protected function renderTemplate(string $area, string $theme, array $variables): string
     {
-        $templateName = $theme === 'nr' ? 'Nr' : 'Neutral';
-        $view         = $this->viewFactory()->create(new ViewFactoryData(
+        // Theme::fromStored() maps a legacy or unknown value to the Lufox template.
+        $templateName = match (Theme::fromStored($theme)) {
+            Theme::Lufox   => 'Lufox',
+            Theme::Neutral => 'Neutral',
+        };
+        $view = $this->viewFactory()->create(new ViewFactoryData(
             templatePathAndFilename: GeneralUtility::getFileAbsFileName(
                 sprintf('EXT:nr_repurpose/Resources/Private/Templates/Generated/%s/%s.html', $area, $templateName),
             ),

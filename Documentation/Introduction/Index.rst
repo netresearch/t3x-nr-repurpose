@@ -73,7 +73,7 @@ Three variants of the same diagram are produced for comparison:
 -   ``ki_image`` — a full AI text-to-image rendering from a content-derived
     prompt.
 
-The branded (``nr``) or neutral theme is chosen per job.
+The Lufox theme (the default) or the neutral theme is chosen per job.
 
 .. _introduction-story:
 

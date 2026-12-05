@@ -78,7 +78,7 @@
       <trans-unit id="pdfMode.tables"><source>Layout / tables</source><target>Layout / Tabellen</target></trans-unit>
 
       <!-- Themes -->
-      <trans-unit id="theme.nr"><source>Netresearch CI</source><target>Netresearch-CI</target></trans-unit>
+      <trans-unit id="theme.lufox"><source>Lufox</source><target>Lufox</target></trans-unit>
       <trans-unit id="theme.neutral"><source>Neutral</source><target>Neutral</target></trans-unit>
 
       <!-- Artifact types -->

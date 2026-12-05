@@ -91,8 +91,10 @@ record:
      - For PDF sources. *Auto* decides per page (see
        :ref:`architecture-ingestion`).
    * - Theme
-     - Netresearch CI / Neutral
-     - The branded or neutral look of the rendered diagram and story.
+     - Lufox / Neutral
+     - The branded or neutral look of the rendered diagram, story, slide deck
+       and handout. *Lufox*, the default, uses the Lufox Digital design: brand
+       blue and ink, Manrope and IBM Plex Sans, the Lufox logo.
    * - Audience / Tone of voice / Persona / Layout / Style
      - selects, populated from nr-llm prompt snippets
      - Optional prompt steering; each option shows the snippet's description.
@@ -317,7 +319,7 @@ printed to a PDF by Chromium (see :ref:`adr-006`). The result view has
      - At most five sections with two paragraphs each and six key facts. A
        title and a lead are required.
 
-Both follow the job's theme (Netresearch CI or neutral). With the
+Both follow the job's theme (Lufox or neutral). With the
 ``aiLabelTexts`` setting on, the closing line is printed on the last slide or
 at the foot of the handout. Every PDF carries the machine-readable AI label
 (see below). When the print fails, the artifact fails with "file error" and

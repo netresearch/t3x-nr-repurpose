@@ -73,13 +73,13 @@ final class SourceUrlInGeneratedOutputTest extends AbstractFunctionalTestCase
     public static function outputs(): array
     {
         return [
-            'FAQ'                     => ['faq', 'nr'],
-            'story, Netresearch'      => ['story', 'nr'],
-            'story, Neutral'          => ['story', 'neutral'],
-            'slide deck, Netresearch' => ['slide_deck', 'nr'],
-            'slide deck, Neutral'     => ['slide_deck', 'neutral'],
-            'handout, Netresearch'    => ['handout', 'nr'],
-            'handout, Neutral'        => ['handout', 'neutral'],
+            'FAQ'                 => ['faq', 'lufox'],
+            'story, Lufox'        => ['story', 'lufox'],
+            'story, Neutral'      => ['story', 'neutral'],
+            'slide deck, Lufox'   => ['slide_deck', 'lufox'],
+            'slide deck, Neutral' => ['slide_deck', 'neutral'],
+            'handout, Lufox'      => ['handout', 'lufox'],
+            'handout, Neutral'    => ['handout', 'neutral'],
         ];
     }
 
