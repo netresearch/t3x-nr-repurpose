@@ -61,8 +61,9 @@ through Playwright, and composite separately with GD.
    variable fonts in :path:`Resources/Private/Fonts` (SIL Open Font License,
    source commit and checksums in its ``fonts.json``), inlined as ``data:``
    URLs; the stored ``source_html`` keeps the ``@import``. Inter is pinned to
-   ``opsz`` 14, the instance Google Fonts serves. The Schaubild and Story PNGs
-   render byte-identical to the Google-loaded renders, and the PDFs rasterise
+   ``opsz`` 14, the instance Google Fonts serves. With the fonts bundled at the
+   time (Raleway, Open Sans, Inter), the Schaubild and Story PNGs rendered
+   byte-identical to the Google-loaded renders, and the PDFs rasterised
    identically.
 
 2. **A PHP boundary that shells out safely.**
