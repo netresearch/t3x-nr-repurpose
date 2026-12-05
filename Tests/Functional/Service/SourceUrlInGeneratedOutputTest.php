@@ -75,10 +75,13 @@ final class SourceUrlInGeneratedOutputTest extends AbstractFunctionalTestCase
         return [
             'FAQ'                     => ['faq', 'nr'],
             'story, Netresearch'      => ['story', 'nr'],
+            'story, Lufox'            => ['story', 'lufox'],
             'story, Neutral'          => ['story', 'neutral'],
             'slide deck, Netresearch' => ['slide_deck', 'nr'],
+            'slide deck, Lufox'       => ['slide_deck', 'lufox'],
             'slide deck, Neutral'     => ['slide_deck', 'neutral'],
             'handout, Netresearch'    => ['handout', 'nr'],
+            'handout, Lufox'          => ['handout', 'lufox'],
             'handout, Neutral'        => ['handout', 'neutral'],
         ];
     }

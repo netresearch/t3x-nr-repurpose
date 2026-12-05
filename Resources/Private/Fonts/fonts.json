@@ -26,6 +26,22 @@
             "stretch": "100%",
             "variationSettings": "'opsz' 14",
             "variationSettingsReason": "Google Fonts serves Inter with the opsz axis fixed at its default of 14; without this, Chromium sizes opsz to the font size and the glyphs differ from the Google-loaded render."
+        },
+        "Manrope": {
+            "file": "Manrope/Manrope[wght].ttf",
+            "source": "https://github.com/google/fonts/blob/23e54b51ddffbc7713c583748e3bd86f62b1fa4a/ofl/manrope/Manrope%5Bwght%5D.ttf",
+            "version": "4.505",
+            "sha256": "3ae11c49db0455a3cc33e37d380f20fdb8c7f8b41dc07625c177e3d87a9d6ae6",
+            "weight": "200 800",
+            "stretch": "100%"
+        },
+        "IBM Plex Sans": {
+            "file": "IBMPlexSans/IBMPlexSans[wdth,wght].ttf",
+            "source": "https://github.com/google/fonts/blob/23e54b51ddffbc7713c583748e3bd86f62b1fa4a/ofl/ibmplexsans/IBMPlexSans%5Bwdth,wght%5D.ttf",
+            "version": "3.201",
+            "sha256": "3b031aa4216174205bd8471f88a49b91f093169e9e87bd5262242bc5967fe2e3",
+            "weight": "100 700",
+            "stretch": "75% 100%"
         }
     }
 }

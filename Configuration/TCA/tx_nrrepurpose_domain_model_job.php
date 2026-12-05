@@ -65,6 +65,7 @@ return [
                 'type'  => 'select', 'renderType' => 'selectSingle',
                 'items' => [
                     ['label' => 'LLL:EXT:nr_repurpose/Resources/Private/Language/locallang_db.xlf:tx_nrrepurpose_domain_model_job.theme.nr', 'value' => 'nr'],
+                    ['label' => 'LLL:EXT:nr_repurpose/Resources/Private/Language/locallang_db.xlf:tx_nrrepurpose_domain_model_job.theme.lufox', 'value' => 'lufox'],
                     ['label' => 'LLL:EXT:nr_repurpose/Resources/Private/Language/locallang_db.xlf:tx_nrrepurpose_domain_model_job.theme.neutral', 'value' => 'neutral'],
                 ],
                 'default' => 'nr',

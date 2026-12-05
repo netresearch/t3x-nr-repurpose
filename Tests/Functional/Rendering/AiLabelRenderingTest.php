@@ -43,8 +43,10 @@ final class AiLabelRenderingTest extends AbstractFunctionalTestCase
     {
         return [
             'Schaubild, Netresearch theme' => ['Schaubild/Nr'],
+            'Schaubild, Lufox theme'       => ['Schaubild/Lufox'],
             'Schaubild, neutral theme'     => ['Schaubild/Neutral'],
             'Story, Netresearch theme'     => ['Story/Nr'],
+            'Story, Lufox theme'           => ['Story/Lufox'],
             'Story, neutral theme'         => ['Story/Neutral'],
         ];
     }

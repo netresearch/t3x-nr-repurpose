@@ -558,7 +558,11 @@ class SchaubildGenerator extends AbstractGenerator
             'Abstract, subtle background for an infographic about "%s". Soft gradients, no text, '
             . 'leave the center calm for an overlay. Theme: %s.',
             $ctx->brief->title,
-            $ctx->theme === 'nr' ? 'teal and orange corporate' : 'neutral light',
+            match ($ctx->theme) {
+                'nr'    => 'teal and orange corporate',
+                'lufox' => 'calm brand blue and anthracite on warm beige, flat',
+                default => 'neutral light',
+            },
         ) . $this->imageHints($ctx));
     }
 

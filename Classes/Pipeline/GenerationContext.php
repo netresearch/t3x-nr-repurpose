@@ -32,7 +32,7 @@ final readonly class GenerationContext
         public JobSnapshot $job,
         public SourceDocument $document,
         public ContentBrief $brief,
-        public string $theme,   // 'nr' | 'neutral'
+        public string $theme,   // 'nr' | 'lufox' | 'neutral'
         public int $beUser,     // for BudgetService::check()
         public ResolvedPromptSnippets $snippets = new ResolvedPromptSnippets(),
         public ?JobProgress $progress = null,

@@ -35,7 +35,7 @@ final readonly class JobSnapshot
         // The URL of a url or pdf_url job, the page uid of a page job; '' when the column is NULL.
         public string $sourceValue,
         public PdfMode $pdfMode,
-        public string $theme,   // 'nr' | 'neutral', not validated (as before)
+        public string $theme,   // 'nr' | 'lufox' | 'neutral', not validated (as before)
         public int $beUser,
         public PromptSnippetSelection $promptSnippets,
         public int $sourceDepth = 0,

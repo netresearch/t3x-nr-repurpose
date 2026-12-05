@@ -30,8 +30,12 @@ trait RendersThemeTemplates
      */
     protected function renderTemplate(string $area, string $theme, array $variables): string
     {
-        $templateName = $theme === 'nr' ? 'Nr' : 'Neutral';
-        $view         = $this->viewFactory()->create(new ViewFactoryData(
+        $templateName = match ($theme) {
+            'nr'    => 'Nr',
+            'lufox' => 'Lufox',
+            default => 'Neutral',
+        };
+        $view = $this->viewFactory()->create(new ViewFactoryData(
             templatePathAndFilename: GeneralUtility::getFileAbsFileName(
                 sprintf('EXT:nr_repurpose/Resources/Private/Templates/Generated/%s/%s.html', $area, $templateName),
             ),

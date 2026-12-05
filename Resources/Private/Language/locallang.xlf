@@ -79,6 +79,7 @@
 
       <!-- Themes -->
       <trans-unit id="theme.nr"><source>Netresearch CI</source></trans-unit>
+      <trans-unit id="theme.lufox"><source>Lufox</source></trans-unit>
       <trans-unit id="theme.neutral"><source>Neutral</source></trans-unit>
 
       <!-- Artifact types -->
