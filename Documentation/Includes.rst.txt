@@ -5,7 +5,7 @@
 
 .. |extension_key| replace:: nr_repurpose
 .. |extension_name| replace:: Content Repurpose
-.. |vendor| replace:: Netresearch
+.. |vendor| replace:: Lufox
 
 .. role:: typoscript(code)
    :language: typoscript
